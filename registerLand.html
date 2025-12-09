@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Register New Land NFT</title>
+  <link rel="stylesheet" href="css/registerLand.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="css/chatbot.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="container">
+      <div class="header-content">
+        <div class="logo">
+          <i class="fas fa-seedling"></i>
+          <span>OpenAcres</span>
+        </div>
+        <nav class="nav-menu">
+          <a href="index.html" class="nav-link">
+            <i class="fas fa-home"></i>
+            Home
+          </a>
+          <div class="auth-section">
+            <div class="profile-icon active">
+              <i class="fas fa-user-circle"></i>
+            </div>
+          </div>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <h1>Register New Land NFT</h1>
+    <p class="subtitle">Create a new blockchain-based land ownership record</p>
+
+    <div class="form-wrapper">
+      <form id="landForm" class="form-section">
+        <fieldset>
+          <legend>Land Information</legend>
+
+          <label for="title">Land Title *</label>
+          <input type="text" id="title" required placeholder="e.g., Agricultural Plot 45"/>
+
+          <label for="survey">Survey Number *</label>
+          <input type="text" id="survey" required placeholder="e.g., S-2023-7890"/>
+
+          <label for="subplot">Subplot (Optional)</label>
+          <input type="text" id="subplot" placeholder="e.g., A-1, B-2"/>
+
+          <label for="district">District *</label>
+          <select id="district" required>
+            <option value="">Select District</option>
+          </select>
+
+          <label for="taluka">Taluka *</label>
+          <select id="taluka" required disabled>
+            <option value="">Select Taluka</option>
+          </select>
+
+          <label for="village">Village *</label>
+          <select id="village" required disabled>
+            <option value="">Select Village</option>
+          </select>
+
+          <label for="type">Land Type *</label>
+          <select id="type" required>
+            <option value="">Select land type</option>
+            <option value="Residential">Residential</option>
+            <option value="Commercial">Commercial</option>
+            <option value="Agricultural" selected>Agricultural</option>
+            <option value="Industrial">Industrial</option>
+          </select>
+
+          <label for="location">Location *</label>
+          <input type="text" id="location" required placeholder="e.g., District 12, Block C"/>
+
+          <div id="map" style="height: 400px; width: 100%; margin-bottom: 15px;"></div>
+          <input type="hidden" id="latitude" name="latitude"/>
+          <input type="hidden" id="longitude" name="longitude"/>
+
+          <label for="area">Area *</label>
+          <input type="text" id="area" required placeholder="e.g., 2,500 m²"/>
+
+          <label for="marketValue">Market Value *</label>
+          <input type="text" id="marketValue" required placeholder="e.g., ₹1,250,000"/>
+
+          <label for="description">Description</label>
+          <textarea id="description" rows="3" placeholder="Detailed description of the land property..."></textarea>
+          <input type="hidden" id="landId" name="landId" />
+        </fieldset>
+
+        <fieldset>
+          <legend>Owner Information</legend>
+          <label for="owner">Owner Name *</label>
+          <input type="text" id="owner" required placeholder="Full name of the owner" readonly/>
+
+          <label for="wallet">Wallet Address *</label>
+          <input type="text" id="wallet" required placeholder="0x..." readonly/>
+        </fieldset>
+
+        <fieldset>
+          <legend>Documents & Images</legend>
+          <div class="upload-box">
+            <label for="document712">7/12 Document *</label>
+            <input type="file" id="document712" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" required/>
+
+            <label for="propertyCard">Property Card *</label>
+            <input type="file" id="propertyCard" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" required/>
+
+            <label for="aadhaarCard">Aadhaar Card *</label>
+            <input type="file" id="aadhaarCard" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" required/>
+
+            <label for="document8A">8-A Document *</label>
+            <input type="file" id="document8A" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" required/>
+          </div>
+        </fieldset>
+
+        <button type="submit" class="mint-btn">Register Land NFT</button>
+      </form>
+
+      <aside class="sidebar">
+        <h2>Minting Process</h2>
+        <ol>
+          <li><strong>Fill Land Details</strong><br/>Provide comprehensive land information</li>
+          <li><strong>Blockchain Verification</strong><br/>Smart contract validates the information</li>
+          <li><strong>NFT Creation</strong><br/>Unique land NFT is minted and recorded</li>
+        </ol>
+
+        <div class="note">
+          <strong>Important:</strong> Ensure all information is accurate as it will be permanently recorded on the blockchain.
+        </div>
+
+        <div class="costs">
+          <h3>Estimated Costs</h3>
+          <p>Minting Fee: <strong>0.05 ETH</strong></p>
+          <p>Gas Fee: <strong>~0.02 ETH</strong></p>
+          <p>Total: <strong>~0.07 ETH</strong></p>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div class="chatbot-window" id="chatbotWindow">
+    <div class="chatbot-header">
+      OpenAcres AI Bot
+      <span class="chatbot-close" id="chatClose"><i class="fas fa-times"></i></span>
+    </div>
+    <div class="chatbot-body" id="chatbotBody">
+      <div class="bot-message"><i class="fas fa-robot"></i><span>Hello! How can I assist you today?</span></div>
+    </div>
+    <div class="chatbot-input">
+      <input type="text" id="chatInput" placeholder="Type your message..." />
+      <button id="chatSend"><i class="fas fa-paper-plane"></i></button>
+    </div>
+  </div>
+  
+  <button class="chatbot-button" id="chatbotBtn" aria-label="Open chat">
+    <i class="fas fa-comment-dots"></i>
+  </button>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="js/chatbot.js"></script>
+  <script type="module" src="js/locationData.js"></script>
+  <script type="module" src="js/registerLand.js"></script>
+</body>
+</html>

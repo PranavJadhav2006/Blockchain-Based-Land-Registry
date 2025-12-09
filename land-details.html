@@ -1,0 +1,33 @@
+<!-- Available Land Parcels Section -->
+<div id="available-parcels" class="parcel-container">
+  <div class="land-card">
+    <h3>Survey No: 123</h3>
+    <p>Village: XYZ</p>
+    <p>Area: 2 acres</p>
+    <button class="dispute-btn" data-survey="123">Manage Dispute</button>
+  </div>
+
+  <div class="land-card">
+    <h3>Survey No: 456</h3>
+    <p>Village: ABC</p>
+    <p>Area: 1.5 acres</p>
+    <button class="dispute-btn" data-survey="456">Manage Dispute</button>
+  </div>
+</div>
+
+<!-- Dispute Form Modal -->
+<div id="dispute-modal" class="modal hidden">
+  <div class="modal-content">
+    <span class="close-btn">&times;</span>
+    <h2>Manage Land Dispute</h2>
+    <form id="dispute-form">
+      <label for="details">Dispute Details:</label>
+      <textarea id="details" name="details" required></textarea>
+
+      <label for="proof">Upload Proof Documents:</label>
+      <input type="file" id="proof" name="proof" multiple>
+
+      <button type="submit" class="submit-btn">Submit Dispute</button>
+    </form>
+  </div>
+</div>

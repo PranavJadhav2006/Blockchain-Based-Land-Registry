@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Transfer Requests | OpenAcres</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <link rel="stylesheet" href="../css/style.css"/>
+</head>
+<body>
+  <div class="container-fluid">
+    <div class="row">
+      <!-- Sidebar placeholder -->
+      <div class="col-md-3 col-lg-2 sidebar p-0" id="sidebar-container"></div>
+
+      <!-- Main Content -->
+      <div class="col-md-9 col-lg-10 main-content">
+        <h2 class="mb-4">Transfer Requests</h2>
+
+        <!-- Tabs -->
+        <ul class="nav nav-tabs mb-4" id="transferRequestTabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="verification-tab" data-bs-toggle="tab" data-bs-target="#verification" type="button" role="tab">Verification Requests</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="history-tab" data-bs-toggle="tab" data-bs-target="#history" type="button" role="tab">Request History</button>
+          </li>
+        </ul>
+
+        <div class="tab-content" id="transferRequestTabsContent">
+
+          <!-- Verification Requests Tab -->
+          <div class="tab-pane fade show active" id="verification" role="tabpanel" aria-labelledby="verification-tab">
+            <div class="card module-card">
+              <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Pending Verification Requests</h5>
+                <small id="verificationRequestCount">5 pending requests</small>
+              </div>
+              <div class="card-body">
+                <div class="alert alert-info">
+                  <i class="fas fa-info-circle me-2"></i>
+                  Buyers have requested verification of these lands before proceeding with transactions.
+                </div>
+                
+                <div class="table-responsive">
+                  <table class="table table-hover">
+                    <thead>
+                      <tr>
+                        <th>Request ID</th>
+                        <th>Survey #</th>
+                        <th>Land Title</th>
+                        <th>Buyer</th>
+                        <th>Request Date</th>
+                        <th>Dispute Status</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>REQ-2023-001</td>
+                        <td>S-2023-7890</td>
+                        <td>Agricultural Plot 45</td>
+                        <td>0x4A...7B3F</td>
+                        <td>2023-06-25</td>
+                        <td><span class="badge bg-secondary">Pending Check</span></td>
+                        <td>
+                          <button class="btn btn-sm btn-outline-primary verify-request" data-id="1">
+                            <i class="fas fa-search"></i> Check Status
+                          </button>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- Pagination -->
+                <nav aria-label="Verification request pagination">
+                  <ul class="pagination justify-content-center">
+                    <li class="page-item disabled"><a class="page-link" href="#">Previous</a></li>
+                    <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                    <li class="page-item"><a class="page-link" href="#">2</a></li>
+                    <li class="page-item"><a class="page-link" href="#">3</a></li>
+                    <li class="page-item"><a class="page-link" href="#">Next</a></li>
+                  </ul>
+                </nav>
+              </div>
+            </div>
+          </div>
+
+          <!-- Request History Tab -->
+          <div class="tab-pane fade" id="history" role="tabpanel" aria-labelledby="history-tab">
+            <div class="card module-card">
+              <div class="card-header">
+                <h5 class="mb-0">Filter Requests</h5>
+              </div>
+              <div class="card-body">
+                <form id="filterRequestHistoryForm">
+                  <div class="row">
+                    <div class="col-md-4">
+                      <div class="mb-3">
+                        <label class="form-label">Survey Number</label>
+                        <input type="text" class="form-control" name="surveyNumber">
+                      </div>
+                    </div>
+                    <div class="col-md-4">
+                      <div class="mb-3">
+                        <label class="form-label">Buyer Address</label>
+                        <input type="text" class="form-control" name="buyerAddress">
+                      </div>
+                    </div>
+                    <div class="col-md-4">
+                      <div class="mb-3">
+                        <label class="form-label">Status</label>
+                        <select class="form-select" name="requestStatus">
+                          <option value="ALL">All</option>
+                          <option value="APPROVED">Approved</option>
+                          <option value="REJECTED">Rejected</option>
+                          <option value="PENDING">Pending</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                  <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-filter"></i> Filter Requests
+                  </button>
+                </form>
+              </div>
+            </div>
+
+            <div class="card module-card mt-4">
+              <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Request History</h5>
+                <small id="historyCount">Showing 1–10 of 42 requests</small>
+              </div>
+              <div class="card-body">
+                <div class="table-responsive">
+                  <table class="table table-hover">
+                    <thead>
+                      <tr>
+                        <th>Request ID</th>
+                        <th>Survey #</th>
+                        <th>Buyer</th>
+                        <th>Request Date</th>
+                        <th>Status</th>
+                        <th>Resolution Date</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>REQ-2023-042</td>
+                        <td>S-2023-6543</td>
+                        <td>0x8B...2D9E</td>
+                        <td>2023-06-20</td>
+                        <td><span class="badge bg-success">Approved</span></td>
+                        <td>2023-06-22</td>
+                        <td>
+                          <button class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-eye"></i> View
+                          </button>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- Pagination -->
+                <nav aria-label="Request history pagination">
+                  <ul class="pagination justify-content-center">
+                    <li class="page-item disabled"><a class="page-link" href="#">Previous</a></li>
+                    <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                    <li class="page-item"><a class="page-link" href="#">2</a></li>
+                    <li class="page-item"><a class="page-link" href="#">3</a></li>
+                    <li class="page-item"><a class="page-link" href="#">Next</a></li>
+                  </ul>
+                </nav>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Verification Modal -->
+  <div class="modal fade" id="verificationModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Land Verification</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row">
+            <div class="col-md-6">
+              <h6>Land Details</h6>
+              <p><strong>Survey Number:</strong> S-2023-7890</p>
+              <p><strong>Title:</strong> Agricultural Plot 45</p>
+              <p><strong>Current Owner:</strong> 0x3F...2D4E</p>
+              <p><strong>Location:</strong> District 12, Block C</p>
+            </div>
+            <div class="col-md-6">
+              <h6>Request Details</h6>
+              <p><strong>Requested By:</strong> 0x4A...7B3F</p>
+              <p><strong>Request Date:</strong> 2023-06-25</p>
+              <p><strong>Buyer Message:</strong> "Interested in purchasing this land, please verify status"</p>
+            </div>
+          </div>
+          
+          <div class="row mt-3">
+            <div class="col-12">
+              <h6>Dispute Status Check</h6>
+              <div class="dispute-check-area p-3 bg-light rounded">
+                <div class="form-check mb-2">
+                  <input class="form-check-input" type="radio" name="disputeStatus" id="noDispute" value="no_dispute" checked>
+                  <label class="form-check-label text-success" for="noDispute">
+                    <i class="fas fa-check-circle"></i> No Dispute Found
+                  </label>
+                </div>
+                <div class="form-check mb-2">
+                  <input class="form-check-input" type="radio" name="disputeStatus" id="disputeFound" value="dispute_found">
+                  <label class="form-check-label text-danger" for="disputeFound">
+                    <i class="fas fa-times-circle"></i> Dispute Found (provide details below)
+                  </label>
+                </div>
+                <div class="dispute-details mt-2" style="display: none;">
+                  <textarea class="form-control" rows="3" placeholder="Enter dispute details..."></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-primary" id="submitVerification">
+            <i class="fas fa-paper-plane"></i> Submit Verification
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Anti-Spam Measures Info Modal -->
+  <div class="modal fade" id="antiSpamModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Anti-Spam Measures</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <h6>Current Anti-Spam Protections:</h6>
+          <ul>
+            <li><strong>Request Fee:</strong> Small fee required for each verification request</li>
+            <li><strong>Rate Limiting:</strong> Max 3 requests per buyer per week</li>
+            <li><strong>Reputation System:</strong> Bad actors get lower priority</li>
+            <li><strong>Verified Buyers Only:</strong> Only KYC-verified users can make requests</li>
+            <li><strong>Cool-down Period:</strong> 72 hours between requests for same land</li>
+          </ul>
+          <div class="alert alert-warning mt-3">
+            <i class="fas fa-exclamation-triangle"></i> Additional measures can be implemented as needed.
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Understood</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer bg-light">
+    <div class="container text-center">
+      <span class="text-muted">© <span id="currentYear"></span> OpenAcres. All rights reserved.</span>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script type="module" src="../js/app.js"></script>
+  <script type="module" src="../js/transfer-requests.js"></script>
+
+  <!-- Load Sidebar -->
+  <script>
+    fetch('sidebar.html')
+      .then(res => res.text())
+      .then(html => document.getElementById('sidebar-container').innerHTML = html)
+      .catch(err => console.error('Sidebar load failed:', err));
+  </script>
+
+  <script>
+    // Initialize modals
+    document.querySelectorAll('.verify-request').forEach(btn => {
+      btn.addEventListener('click', function() {
+        const modal = new bootstrap.Modal(document.getElementById('verificationModal'));
+        modal.show();
+      });
+    });
+
+    // Show dispute details when dispute is selected
+    document.querySelectorAll('input[name="disputeStatus"]').forEach(radio => {
+      radio.addEventListener('change', function() {
+        const detailsArea = document.querySelector('.dispute-details');
+        detailsArea.style.display = this.value === 'dispute_found' ? 'block' : 'none';
+      });
+    });
+
+    // Anti-spam info button (could be added to header)
+    document.addEventListener('DOMContentLoaded', function() {
+      // This would be triggered by an info icon in your UI
+      const antiSpamModal = new bootstrap.Modal(document.getElementById('antiSpamModal'));
+      // antiSpamModal.show(); // Uncomment if you want it to show automatically
+    });
+  </script>
+</body>
+</html>

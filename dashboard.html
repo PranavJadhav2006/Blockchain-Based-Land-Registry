@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard - OpenAcres</title>
+
+  <!-- FontAwesome kept (single include) -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet"/>
+
+  <style>
+    /* -------------------------
+       Theme & reset
+       ------------------------- */
+    :root{
+      --bg:#f4f7fb;
+      --card:#ffffff;
+      --muted:#6b7280;
+      --accent:#1f6feb;
+      --accent-2:#0b5ed7;
+      --success:#16a34a;
+      --glass: rgba(255,255,255,0.7);
+      --shadow-sm: 0 6px 18px rgba(12,24,50,0.06);
+      --radius:12px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,#f6f9ff,#f4f7fb);color:#0f1724;-webkit-font-smoothing:antialiased}
+    a{color:inherit;text-decoration:none}
+    .container{max-width:1200px;margin:0 auto;padding:0 20px}
+
+    /* -------------------------
+       Header
+       ------------------------- */
+    .header{background:transparent;padding:18px 0;position:sticky;top:0;z-index:40}
+    .header-content{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.15rem}
+    .logo i{color:var(--accent);font-size:1.4rem}
+    .nav-menu{display:flex;align-items:center;gap:14px}
+    .nav-link{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;color:#0f1724;font-weight:600}
+    .nav-link:hover{background:rgba(15,23,36,0.04)}
+    .auth-section{display:flex;align-items:center;gap:12px}
+    .profile-icon i{font-size:1.6rem;color:#445566}
+    .logout-btn{background:transparent;border:1px solid rgba(15,23,36,0.06);padding:8px 12px;border-radius:8px;cursor:pointer}
+
+    /* -------------------------
+       Layout
+       ------------------------- */
+    .dashboard{padding:24px 0}
+    .dashboard-layout{display:grid;grid-template-columns:260px 1fr;gap:20px;align-items:start}
+    .dashboard-sidebar{background:linear-gradient(180deg,#f8fbff,#ffffff);border-radius:12px;padding:14px;box-shadow:var(--shadow-sm)}
+    .sidebar-menu{display:flex;flex-direction:column;gap:6px}
+    .menu-item{display:flex;align-items:center;gap:12px;padding:12px;border-radius:10px;color:#0f1724;font-weight:600;cursor:pointer;transition:all .18s var(--ease, ease-in-out)}
+    .menu-item i{color:var(--accent)}
+    .menu-item:hover{transform:translateX(6px);background:rgba(31,111,235,0.06)}
+    .menu-item.active{background:linear-gradient(90deg,rgba(31,111,235,0.12),rgba(31,111,235,0.06));box-shadow:0 6px 18px rgba(12,24,50,0.04)}
+
+    .notification-badge{background:var(--accent);color:white;padding:4px 8px;border-radius:999px;font-size:12px;margin-left:auto}
+
+    .dashboard-main{background:transparent}
+
+    .dashboard-section{display:none;background:transparent}
+    .dashboard-section.active{display:block;animation:fadeInUp .36s both}
+
+    @keyframes fadeInUp {from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+    .section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+    .section-header h2{margin:0;font-size:1.18rem;color:#0f1724}
+    .section-header .edit-btn,.add-btn,.mark-all-read{background:var(--accent);color:white;padding:8px 12px;border-radius:8px;border:none;cursor:pointer;transition:transform .12s}
+    .section-header .edit-btn:hover,.add-btn:hover,.mark-all-read:hover{transform:translateY(-3px);background:var(--accent-2)}
+    .profile-content{display:grid;grid-template-columns:320px 1fr;gap:18px}
+    .profile-card{background:var(--card);padding:16px;border-radius:12px;box-shadow:var(--shadow-sm);display:flex;gap:12px;align-items:center}
+    .profile-avatar{width:72px;height:72px;border-radius:14px;background:linear-gradient(180deg,#f0f6ff,#ffffff);display:flex;align-items:center;justify-content:center;font-size:36px;color:var(--muted)}
+    .profile-info h3{margin:0;font-size:1.05rem}
+    .user-status{display:inline-block;margin-top:8px;padding:6px 8px;border-radius:999px;font-weight:700;color:var(--success);background:rgba(22,163,74,0.08);font-size:13px}
+
+    .profile-details{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:10px}
+    .detail-group{background:var(--card);padding:12px;border-radius:10px;box-shadow:var(--shadow-sm)}
+    .detail-group label{display:block;color:var(--muted);font-size:13px}
+    .detail-group span{display:block;margin-top:6px;font-weight:700;color:#16325c}
+
+    .edit-profile-form{background:linear-gradient(180deg,#ffffff,#fbfdff);padding:14px;border-radius:10px;box-shadow:var(--shadow-sm)}
+    .edit-profile-form h3{margin-top:0}
+    .edit-profile-form label{display:block;margin-top:8px;color:var(--muted)}
+    .edit-profile-form input{width:100%;padding:10px;margin-top:6px;border-radius:8px;border:1px solid rgba(12,24,50,0.06)}
+    .save-btn{margin-top:12px;padding:10px 12px;background:var(--accent);color:white;border:none;border-radius:8px;cursor:pointer}
+
+    /* Lands grid */
+    .lands-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+    .land-card{background:var(--card);padding:12px;border-radius:10px;box-shadow:var(--shadow-sm);transition:transform .18s,box-shadow .18s}
+    .land-card:hover{transform:translateY(-6px);box-shadow:0 12px 30px rgba(12,24,50,0.08)}
+    .land-card .title{font-weight:700}
+    .land-meta{color:var(--muted);font-size:13px}
+
+    /* Transactions */
+    .transactions-list .trx{background:var(--card);padding:12px;border-radius:10px;margin-bottom:10px;box-shadow:var(--shadow-sm);display:flex;justify-content:space-between;align-items:center}
+    .trx .left{display:flex;gap:12px;align-items:center}
+    .trx .status{padding:6px 10px;border-radius:999px;font-weight:700}
+    .status.completed{background:rgba(16,185,129,0.08);color:var(--success)}
+    .status.pending{background:rgba(250,204,21,0.08);color:#d97706}
+    .status.refund{background:rgba(239,68,68,0.08);color:#ef4444}
+
+    /* Transfer form */
+    .transfer-form{background:var(--card);padding:14px;border-radius:10px;box-shadow:var(--shadow-sm);max-width:760px}
+    .transfer-form .form-group{margin-bottom:12px}
+    .transfer-form label{display:block;color:var(--muted);margin-bottom:6px}
+    .transfer-form input,.transfer-form select,.transfer-form textarea{width:100%;padding:10px;border-radius:8px;border: 2px solid #007bff}
+    .submit-btn{background:var(--accent);color:white;padding:10px 14px;border-radius:8px;border:2px solid #007bff;cursor:pointer}
+
+    /* Activities timeline */
+    .activities-timeline .activity{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:10px;background:var(--card);box-shadow:var(--shadow-sm);margin-bottom:10px}
+    .activities-timeline .time{color:var(--muted);font-size:13px}
+
+    /* Notifications */
+    .notifications-list .note{padding:12px;border-radius:10px;background:linear-gradient(90deg,#fff,#fbfdff);box-shadow:var(--shadow-sm);margin-bottom:10px;display:flex;justify-content:space-between;gap:12px}
+    .notifications-list .note .left p{margin:0;color:#123;color:var(--muted)}
+
+    /* Chatbot elements (kept structurally) */
+    .chatbot-button{position:fixed;right:22px;bottom:22px;background:var(--accent);color:white;border:none;border-radius:999px;padding:14px;z-index:90;box-shadow:0 12px 30px rgba(12,24,50,0.12);cursor:pointer}
+    .chatbot-window{position:fixed;right:22px;bottom:82px;width:360px;max-width:92%;background:var(--card);border-radius:12px;box-shadow:0 30px 60px rgba(12,24,50,0.18);overflow:hidden;display:flex;flex-direction:column;z-index:100;transform:translateY(10px);opacity:0;pointer-events:none;transition:all .18s ease}
+    .chatbot-window.open{transform:none;opacity:1;pointer-events:auto}
+    .chatbot-header{padding:12px;background:linear-gradient(90deg,var(--accent),var(--accent-2));color:white;font-weight:700;display:flex;align-items:center;justify-content:space-between}
+    .chatbot-body{padding:12px;height:220px;overflow:auto}
+    .chatbot-input{display:flex;padding:10px;border-top:1px solid rgba(12,24,50,0.04);gap:8px}
+    .chatbot-input input{flex:1;padding:10px;border-radius:8px;border:1px solid rgba(12,24,50,0.06)}
+
+    /* responsive */
+    @media (max-width: 980px){
+      .dashboard-layout{grid-template-columns:1fr;gap:12px}
+      .dashboard-sidebar{order:2}
+      .dashboard-main{order:1}
+      .profile-content{grid-template-columns:1fr;gap:12px}
+    }
+
+    /* Dispute Modal Styles */
+    #disputeModal {
+      display: none; /* Hidden by default */
+      position: fixed; /* Stay in place */
+      z-index: 1001; /* Sit on top */
+      left: 0;
+      top: 0;
+      width: 100%; /* Full width */
+      height: 100%; /* Full height */
+      overflow: auto; /* Enable scroll if needed */
+      background-color: rgba(0,0,0,0.5); /* Black w/ opacity */
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #disputeModal .modal-content {
+      background-color: #fefefe;
+      margin: auto;
+      padding: 20px;
+      border: 1px solid #888;
+      width: 80%;
+      max-width: 500px;
+      border-radius: 10px;
+      position: relative;
+    }
+
+    #disputeModal .close-button {
+      color: #aaa;
+      float: right;
+      font-size: 28px;
+      font-weight: bold;
+      position: absolute;
+      top: 10px;
+      right: 15px;
+      cursor: pointer;
+    }
+
+    #disputeModal .close-button:hover,
+    #disputeModal .close-button:focus {
+      color: black;
+      text-decoration: none;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="container">
+      <div class="header-content">
+        <div class="logo">
+          <i class="fas fa-seedling"></i>
+          <span>OpenAcres</span>
+        </div>
+        <nav class="nav-menu">
+          <a href="index.html" class="nav-link">
+            <i class="fas fa-home"></i>
+            Home
+          </a>
+
+          <a href="registerLand.html" class="nav-link" id="registerLand">
+            <i class="fas fa-plus-circle"></i>
+            Register Land
+          </a>
+          <div class="auth-section">
+            <div class="profile-icon active">
+              <i class="fas fa-user-circle"></i>
+            </div>
+            <button id="logoutBtn" class="logout-btn">Logout</button>
+          </div>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Dashboard Content -->
+  <div class="dashboard">
+    <div class="container">
+      <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="dashboard-sidebar">
+          <div class="sidebar-menu" id="sidebarMenu">
+            <div class="menu-item active" data-section="profile"><i class="fas fa-user"></i> Profile Details</div>
+            <div class="menu-item" data-section="lands"><i class="fas fa-map"></i> My Lands</div>
+            <div class="menu-item" data-section="transactions"><i class="fas fa-exchange-alt"></i> Transactions</div>
+            <div class="menu-item" data-section="transfer"><i class="fas fa-share"></i> Transfer Land</div>
+            <div class="menu-item" data-section="activities"><i class="fas fa-clock"></i> Activities</div>
+            <div class="menu-item" data-section="notifications"><i class="fas fa-bell"></i> Notifications <span class="notification-badge" id="notifCount">0</span></div>
+          </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="dashboard-main">
+          <!-- Profile Section -->
+          <section id="profile" class="dashboard-section active">
+            <div class="section-header">
+              <h2>Profile Details</h2>
+              <button id="editProfileBtn" class="edit-btn">Edit Profile</button>
+            </div>
+            <div class="profile-content">
+              <div>
+                <div class="profile-card">
+                  <div class="profile-avatar"><i class="fas fa-user-circle"></i></div>
+                  <div class="profile-info">
+                    <h3 id="userName">John Doe</h3>
+                    <p id="userEmail">john.doe@example.com</p>
+                    <span class="user-status verified">Verified User</span>
+                  </div>
+                </div>
+
+                <div style="margin-top:12px" class="detail-summary">
+                  <div class="detail-group">
+                    <label>Phone Number</label>
+                    <span id="userPhone">+1 (555) 123-4567</span>
+                  </div>
+                  <div class="detail-group" style="margin-top:10px">
+                    <label>Address</label>
+                    <span id="userAddress">123 Green Valley, CA 90210</span>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <div class="profile-details">
+                  <div class="detail-group">
+                    <label>Registration Date</label>
+                    <span id="registrationDate">January 15, 2024</span>
+                  </div>
+                  <div class="detail-group">
+                    <label>Total Lands Owned</label>
+                    <span id="totalLands">5 Properties</span>
+                  </div>
+                </div>
+
+                <!-- Edit Profile Form -->
+                <div class="edit-profile-form" id="edit-btn" style="margin-top:14px;display:none">
+                  <h3>Edit Profile</h3>
+                  <label for="profileName">Name:</label>
+                  <input type="text" id="profileName" />
+
+                  <label for="profileEmail">Email:</label>
+                  <input type="email" id="profileEmail" />
+
+                  <label for="profilePhone">Phone:</label>
+                  <input type="text" id="profilePhone" />
+
+                  <button class="save-btn" id="saveProfileBtn">💾 Save Changes</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- My Lands Section -->
+          <section id="lands" class="dashboard-section">
+            <div class="section-header">
+              <h2>My Lands</h2>
+              <button class="add-btn" id="addLandBtn">Register New Land</button>
+            </div>
+            <div class="lands-grid" id="userLands"></div>
+          </section>
+
+          <!-- Transactions Section -->
+          <section id="transactions" class="dashboard-section">
+            <div class="section-header">
+              <h2>Transaction History</h2>
+              <div class="filter-controls">
+                <select id="transactionFilter">
+                  <option value="all">All Transactions</option>
+                  <option value="purchase">Purchases</option>
+                  <option value="sale">Sales</option>
+                  <option value="transfer">Transfers</option>
+                </select>
+              </div>
+            </div>
+            <div class="transactions-list" id="transactionsList"></div>
+          </section>
+
+          <!-- Transfer Land Section -->
+          <section id="transfer" class="dashboard-section">
+            <div class="section-header">
+              <h2>Transfer Land Ownership</h2>
+            </div>
+            <div class="transfer-form-container">
+              <form class="transfer-form" id="transferForm">
+                <div class="form-group">
+                  <label for="transferLandSelect">Select Land to Transfer</label>
+                  <select id="transferLandSelect" required>
+                    <option value="">Choose a land parcel</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="newOwnerEmail">New Owner's Email</label>
+                  <input type="email" id="newOwnerEmail" placeholder="Enter recipient's email address">
+                </div>
+                <div class="form-group">
+                  <label for="newOwnerWalletAddress">New Owner's Wallet Address</label>
+                  <input type="text" id="newOwnerWalletAddress" placeholder="Enter recipient's wallet address (0x...)" required>
+                </div>
+                <div class="form-group">
+                  <label for="transferReason">Reason for Transfer</label>
+                  <select id="transferReason" required>
+                    <option value="">Select reason</option>
+                    <option value="sale">Sale</option>
+                    <option value="gift">Gift</option>
+                    <option value="inheritance">Inheritance</option>
+                    <option value="other">Other</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="transferNotes">Additional Notes</label>
+                  <textarea id="transferNotes" placeholder="Any additional information"></textarea>
+                </div>
+                <button type="submit" class="submit-btn">Initiate Transfer</button>
+              </form>
+            </div>
+          </section>
+
+          <!-- Activities Section -->
+          <section id="activities" class="dashboard-section">
+            <div class="section-header">
+              <h2>Recent Activities</h2>
+            </div>
+            <div class="activities-timeline" id="activitiesTimeline"></div>
+          </section>
+
+          <!-- Notifications Section -->
+          <section id="notifications" class="dashboard-section">
+            <div class="section-header">
+              <h2>Notifications</h2>
+              <button class="mark-all-read" id="markAllRead">Mark All as Read</button>
+            </div>
+            <div class="notifications-list" id="notificationsList"></div>
+          </section>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chatbot Window -->
+  <div class="chatbot-window" id="chatbotWindow" aria-hidden="true">
+    <div class="chatbot-header">
+      OpenAcres AI Bot
+      <span class="chatbot-close" id="chatClose"><i class="fas fa-times"></i></span>
+    </div>
+    <div class="chatbot-body" id="chatbotBody">
+      <div class="bot-message"><i class="fas fa-robot"></i><span>Hello! How can I assist you today?</span></div>
+    </div>
+    <div class="chatbot-input">
+      <input type="text" id="chatInput" placeholder="Type your message..." />
+      <button id="chatSend"><i class="fas fa-paper-plane"></i></button>
+    </div>
+  </div>
+
+  <!-- Chatbot Open Button -->
+  <button class="chatbot-button" id="chatbotBtn" aria-label="Open chat">
+    <i class="fas fa-comment-dots"></i>
+  </button>
+
+  <!-- Embedded JavaScript (keeps all inputs unchanged) -->
+  <script>
+    
+  </script>
+  <script src="js/dataUtils.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/chatbot.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

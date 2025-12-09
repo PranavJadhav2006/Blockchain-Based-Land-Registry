@@ -1,0 +1,926 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>OpenAcres — Land Parcel Management</title>
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome (single include) -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+  <!-- Leaflet CSS & MarkerCluster CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+
+  <meta name="description" content="OpenAcres - secure, fast land parcel management with map, search and digital records.">
+
+  <style>
+    :root{
+      --bg:#f6f8fb;
+      --card:#ffffff;
+      --muted:#7b8a97;
+      --primary:#1f8f4a; /* green */
+      --accent:#2b6cff;
+      --glass: rgba(255,255,255,0.7);
+      --radius:12px;
+      --shadow: 0 6px 20px rgba(22,28,37,0.08);
+      --easing: cubic-bezier(.2,.9,.3,1);
+      font-family: 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      color-scheme: light;
+    }
+
+    /* Reset & layout */
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:var(--bg);color:#13232f;-webkit-font-smoothing:antialiased}
+    a{color:inherit;text-decoration:none}
+    .container{max-width:1200px;margin:0 auto;padding:0 20px}
+
+    /* Header */
+    header.header{
+      background:linear-gradient(90deg, #ffffff 0%, rgba(255,255,255,0.9) 100%);
+      position:sticky;top:0;z-index:40;backdrop-filter: blur(6px);
+      border-bottom:1px solid rgba(18,24,30,0.04);
+      box-shadow: 0 4px 12px rgba(20,25,30,0.03);
+    }
+    .header-content{display:flex;align-items:center;justify-content:space-between;padding:14px 0}
+    .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.15rem}
+    .logo i{color:var(--primary);font-size:1.35rem}
+    nav.nav-menu{display:flex;align-items:center;gap:18px}
+    .nav-link{display:inline-flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;color:#25323a;font-weight:600}
+    .nav-link:hover{background:rgba(31,143,74,0.06)}
+    .login-btn{background:transparent;border:1px solid rgba(20,20,20,0.06);padding:8px 12px;border-radius:10px;cursor:pointer}
+    .login-btn:hover{transform:translateY(-1px)}
+    .profile-icon i{font-size:1.6rem;color:#52626b}
+
+    /* Hero */
+    .hero{padding:36px 0}
+    .hero-content{display:flex;gap:30px;align-items:center}
+    .hero-left{flex:1;background:linear-gradient(180deg, rgba(47,128,74,0.06), transparent);padding:28px;border-radius:var(--radius);box-shadow:var(--shadow)}
+    .hero-title{font-size:2rem;margin:0 0 8px}
+    .hero-sub{color:var(--muted);margin:0 0 18px}
+    .cta-row{display:flex;gap:12px;flex-wrap:wrap}
+    .btn{display:inline-flex;align-items:center;gap:10px;padding:10px 16px;border-radius:10px;border:none;cursor:pointer;font-weight:600}
+    .btn-primary{background:var(--primary);color:white;box-shadow:0 8px 18px rgba(31,143,74,0.14)}
+    .btn-outline{background:transparent;border:1px solid rgba(20,20,20,0.06);color:#24343b}
+
+    .hero-right{width:420px;min-width:260px}
+    .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+    .stat-card{background:var(--card);padding:14px;border-radius:12px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+    .stat-card .value{font-size:1.3rem;font-weight:700}
+    .stat-card .label{color:var(--muted);font-size:0.9rem}
+
+    /* Search Section */
+    .search-section{padding:22px 0}
+    .search-container{background:linear-gradient(180deg,#ffffff, #fbfeff);padding:18px;border-radius:14px;box-shadow:var(--shadow)}
+    .search-form{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+    .search-inputs{display:flex;gap:12px;flex:1;flex-wrap:wrap}
+    .input-group{display:flex;align-items:center;gap:10px;background:var(--card);padding:10px;border-radius:10px;border:1px solid rgba(10,20,30,0.03);}
+    .input-group i{color:var(--muted);min-width:18px;text-align:center}
+    select,input{border:none;outline:none;font-size:0.95rem;background:transparent;width:100%}
+    .search-btn{background:var(--accent);color:white;padding:10px 16px;border-radius:10px;border:none;cursor:pointer;font-weight:700;box-shadow:0 8px 18px rgba(43,108,255,0.12)}
+    .filter-options{display:flex;gap:10px;align-items:center}
+
+    /* Map Section */
+    .map-section{padding:28px 0}
+    .map-container{background:linear-gradient(180deg,#ffffff,#fbffff);padding:18px;border-radius:14px;box-shadow:var(--shadow)}
+    .map-header{text-align:center;margin-bottom:14px}
+    .map-header h2{margin:0;font-size:1.2rem}
+    .map-header p{margin:6px 0 0;color:var(--muted)}
+    .map-search{display:flex;gap:10px;align-items:center;justify-content:center;margin-bottom:16px}
+    .map-search input{padding:10px;border-radius:10px;border:1px solid rgba(10,20,30,0.06);width:60%;min-width:200px}
+    .map-search button{padding:10px 14px;border-radius:10px;border:none;background:var(--primary);color:white;cursor:pointer}
+    #maharashtraMap{height:520px;border-radius:10px;overflow:hidden}
+
+    /* Property modal (for more professional UI) */
+    .property-modal{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(5,10,12,0.45);z-index:80;opacity:0;pointer-events:none;transition:opacity .25s var(--easing)}
+    .property-modal.open{opacity:1;pointer-events:auto}
+    .property-card{width:920px;max-width:92%;background:var(--card);border-radius:14px;padding:18px;box-shadow:0 30px 60px rgba(11,20,30,0.18);transform:translateY(8px)}
+    .modal-grid{display:grid;grid-template-columns:1fr 360px;gap:18px}
+    .modal-left h3{margin:0 0 8px}
+    .modal-left p{color:var(--muted);margin:0 0 12px}
+    .modal-attr{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+    .modal-attr .k{font-size:0.85rem;color:var(--muted)} .modal-attr .v{font-weight:700}
+    .modal-right{background:linear-gradient(180deg,#fcfff9,#ffffff);border-radius:10px;padding:12px}
+    .close-modal{background:transparent;border:none;font-size:1.1rem;cursor:pointer;color:var(--muted)}
+    .property-actions{display:flex;gap:8px;margin-top:12px}
+
+    /* Land Grid */
+    .land-parcels{padding:28px 0}
+    .land-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+    .land-card{background:var(--card);padding:14px;border-radius:12px;box-shadow:var(--shadow);transition:transform .22s var(--easing), box-shadow .22s var(--easing);cursor:pointer;display:flex;flex-direction:column;gap:10px}
+    .land-card:hover{transform:translateY(-6px);box-shadow:0 26px 50px rgba(13,25,30,0.12)}
+    .land-top{display:flex;align-items:center;justify-content:space-between}
+    .land-title{font-weight:700}
+    .land-meta{color:var(--muted);font-size:0.9rem}
+    .badge{padding:6px 10px;border-radius:999px;font-weight:700;font-size:0.8rem}
+    .badge.available{background:rgba(31,143,74,0.12);color:var(--primary)}
+    .badge.disputed{background:rgba(220,38,38,0.1);color:#c02f2f}
+    .land-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:auto}
+
+    .load-more{display:flex;justify-content:center;margin-top:16px}
+    .load-more-btn{padding:10px 18px;border-radius:10px;border:none;background:transparent;cursor:pointer;color:var(--accent);font-weight:700}
+
+    /* Features / Testimonials / How it works */
+    .why-openacres{padding:24px 0}
+    .features-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+    .feature-card{background:linear-gradient(180deg,#fff,#fbfffb);padding:16px;border-radius:12px;text-align:center;box-shadow:var(--shadow)}
+    .feature-icon{font-size:1.4rem;margin-bottom:8px;color:var(--primary)}
+
+    .how-it-works{padding:24px 0}
+    .steps-container{display:flex;gap:12px;align-items:center;justify-content:space-between}
+    .step{background:var(--card);padding:12px;border-radius:12px;flex:1;box-shadow:var(--shadow);display:flex;gap:12px;align-items:center}
+    .step-number{width:42px;height:42px;border-radius:10px;background:linear-gradient(180deg,var(--primary),#1b7a3d);color:white;display:flex;align-items:center;justify-content:center;font-weight:700}
+
+    /* Testimonials */
+    .testimonials{padding:22px 0}
+    .testimonials-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    .testimonial-card{background:var(--card);padding:14px;border-radius:12px;box-shadow:var(--shadow)}
+    .author-avatar{width:48px;height:48px;border-radius:10px;background:linear-gradient(180deg,#f0f6f0,#fff);display:flex;align-items:center;justify-content:center;margin-right:10px}
+
+    /* Contact & Footer */
+    .contact{padding:22px 0}
+    .contact-content{display:flex;gap:18px;flex-wrap:wrap}
+    .contact-info{flex:1;min-width:260px}
+    .contact-form{flex:1;min-width:320px;background:var(--card);padding:14px;border-radius:12px;box-shadow:var(--shadow)}
+    .form-group input,.form-group textarea{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(10,20,30,0.04);outline:none}
+    .submit-btn{background:var(--primary);color:white;padding:10px 14px;border-radius:8px;border:none;cursor:pointer;font-weight:700}
+
+    footer.footer{padding:22px 0;margin-top:18px}
+    .footer-content{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid rgba(10,20,30,0.03)}
+    .footer-section{min-width:180px}
+    .social-links a{margin-right:8px;color:var(--muted)}
+
+    /* Chatbot */
+    .chatbot-button{position:fixed;right:22px;bottom:22px;background:var(--accent);color:white;border:none;border-radius:999px;padding:14px;z-index:90;box-shadow:0 12px 30px rgba(43,108,255,0.18);cursor:pointer}
+    .chatbot-window{position:fixed;right:22px;bottom:82px;width:340px;max-width:92%;background:var(--card);border-radius:12px;box-shadow:0 30px 60px rgba(11,20,30,0.18);overflow:hidden;display:flex;flex-direction:column;z-index:100;transform:translateY(10px);opacity:0;pointer-events:none;transition:all .18s var(--easing)}
+    .chatbot-window.open{transform:none;opacity:1;pointer-events:auto}
+    .chatbot-header{padding:12px;background:linear-gradient(90deg,var(--primary),#1b7a3d);color:white;font-weight:700;display:flex;align-items:center;justify-content:space-between}
+    .chatbot-body{padding:12px;height:220px;overflow:auto}
+    .chatbot-input{display:flex;padding:10px;border-top:1px solid rgba(0,0,0,0.04);gap:8px}
+    .chatbot-input input{flex:1;padding:10px;border-radius:10px;border:1px solid rgba(10,20,30,0.06)}
+    .chat-message{display:flex;gap:8px;margin-bottom:8px}
+    .bot-message{align-items:flex-start}
+    .bot-bubble{background:#f1f6f6;padding:10px;border-radius:8px;max-width:78%}
+    .user-bubble{background:var(--primary);color:white;padding:10px;border-radius:8px;max-width:78%;margin-left:auto}
+
+    /* Responsive */
+    @media (max-width: 960px){
+      .land-grid{grid-template-columns:repeat(2,1fr)}
+      .features-grid{grid-template-columns:repeat(2,1fr)}
+      .testimonials-grid{grid-template-columns:repeat(2,1fr)}
+      .modal-grid{grid-template-columns:1fr}
+      .hero-content{flex-direction:column}
+      .hero-right{width:100%}
+    }
+    @media (max-width: 640px){
+      .land-grid{grid-template-columns:1fr}
+      .features-grid{grid-template-columns:1fr}
+      .testimonials-grid{grid-template-columns:1fr}
+      .search-inputs{flex-direction:column}
+      .map-search input{width:100%}
+      .chatbot-window{right:14px;bottom:70px;width:92%}
+    }
+  </style>
+</head>
+<body>
+  <header class="header" role="banner">
+    <div class="container">
+      <div class="header-content" role="navigation" aria-label="Main navigation">
+        <div class="logo" aria-hidden="false">
+          <i class="fa-solid fa-seedling"></i>
+          <span>OpenAcres</span>
+        </div>
+
+        <nav class="nav-menu" aria-label="Primary">
+          <a class="nav-link" href="#how-it-works" data-i18n="howItWorks">How it works</a>
+          <a class="nav-link" href="registerLand.html" data-i18n="registerLand">Register Land</a>
+          <a class="nav-link" href="#land-parcels" data-i18n="landSearch">Land Search</a>
+          <!-- Language Dropdown -->
+          
+          <div class="auth-section" style="display:flex;align-items:center;gap:12px;">
+            <a href="login.html" id="loginBtn"><button class="login-btn" aria-label="Login" data-i18n="login">Login</button></a>
+            <a href="dashboard.html" id="profileLink" style="display: none;" class="nav-link" data-i18n="profile"><i class="fas fa-user-circle"></i> Profile</a>
+            <button class="login-btn" id="logoutBtn" aria-label="Logout" style="display: none;" data-i18n="logout">Logout</button>
+          </div>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-content">
+          <div class="hero-left">
+            <h1 class="hero-title" data-i18n="secureEfficient">Secure, Efficient Land Management — Digitized.</h1>
+            <p class="hero-sub" data-i18n="openAcresHelp">OpenAcres helps landowners, developers and administrators register, verify and manage land parcels on a secure digital ledger — powered with an interactive map, search and intuitive tools.</p>
+            <div class="cta-row">
+              <button class="btn btn-primary" id="quickRegisterBtn" data-i18n="registerLandBtn"><i class="fa-solid fa-file-circle-plus"></i> Register Land</button>
+              <button class="btn btn-outline" id="learnMoreBtn" data-i18n="learnMoreBtn">Learn More</button>
+            </div>
+            <div style="height:12px"></div>
+            <div class="stats" aria-hidden="true">
+              <div class="stat-card"><div class="value">12k+</div><div class="label" data-i18n="verifiedParcels">Verified Parcels</div></div>
+              <div class="stat-card"><div class="value">99.9%</div><div class="label" data-i18n="secureRecords">Secure Records</div></div>
+              <div class="stat-card">
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                  <div><strong data-i18n="nearbyParcels">Nearby parcels</strong><div class="land-meta" style="margin-top:6px" data-i18n="exploreParcels">Explore parcels across Maharashtra</div></div>
+                  <div style="text-align:right"><div style="font-weight:800;font-size:1.2rem">6</div><div class="land-meta" data-i18n="sampleData">Sample data</div></div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                  <div><strong data-i18n="avgProcessing">Avg processing</strong><div class="land-meta" data-i18n="timeToVerify">Time to verify a parcel</div></div>
+                  <div style="text-align:right"><div style="font-weight:800;font-size:1.2rem">5 days</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Search -->
+    <section class="search-section" aria-labelledby="search-heading">
+      <div class="container">
+        <div class="search-container" role="search">
+          <h2 id="search-heading" style="margin:0 0 12px" data-i18n="findYourLand">Find Your Perfect Land</h2>
+          <div class="search-form">
+            <div class="search-inputs" role="group" aria-label="Search filters" style="flex-wrap: nowrap; justify-content: space-around;">
+              <div class="input-group" title="District">
+                <i class="fa-solid fa-map-location"></i>
+                <select id="districtSearch" data-i18n-arialabel="selectDistrict" aria-label="Select District">
+                  <option value="" data-i18n="selectDistrict"></option>
+                </select>
+              </div>
+              <div class="input-group" title="Taluka">
+                <i class="fa-solid fa-map-pin"></i>
+                <select id="talukaSearch" data-i18n-arialabel="selectTaluka" aria-label="Select Taluka">
+                  <option value="" data-i18n="selectTaluka"></option>
+                </select>
+              </div>
+              <div class="input-group" title="Village">
+                <i class="fa-solid fa-store"></i>
+                <select id="villageSearch" data-i18n-arialabel="selectVillage" aria-label="Select Village">
+                  <option value="" data-i18n="selectVillage"></option>
+                </select>
+              </div>
+              <div class="input-group">
+                <i class="fa-solid fa-hashtag"></i>
+                <input id="surveySearch" data-i18n-placeholder="searchBySurvey" placeholder="Search by survey number" data-i18n-arialabel="searchBySurvey" aria-label="Search by survey number" />
+              </div>
+              <div class="input-group">
+                <i class="fa-solid fa-id-card"></i>
+                <input id="uidSearch" data-i18n-placeholder="searchByUID" placeholder="Search by UID" data-i18n-arialabel="searchByUID" aria-label="Search by UID" />
+              </div>
+              <div class="input-group">
+                <select id="areaFilter" data-i18n-arialabel="filterByArea" aria-label="Filter by area">
+                  <option value="" data-i18n="allAreas"></option>
+                  <option value="small" data-i18n="under1Acre"></option>
+                  <option value="medium" data-i18n="1to5Acres"></option>
+                  <option value="large" data-i18n="over5Acres"></option>
+                </select>
+              </div>
+              <div class="input-group">
+                <select id="statusFilter" data-i18n-arialabel="filterByStatus" aria-label="Filter by status">
+                  <option value="" data-i18n="allStatus"></option>
+                  <option value="available" data-i18n="available"></option>
+                  <option value="disputed" data-i18n="disputed"></option>
+                </select>
+              </div>
+              <button class="search-btn" id="searchBtn" data-i18n-arialabel="searchParcels" aria-label="Search parcels"><i class="fa-solid fa-search"></i> <span data-i18n="search">Search</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Map -->
+    <section class="map-section" aria-labelledby="map-heading">
+      <div class="container">
+        <div class="map-container">
+          <div class="map-header">
+            <h2 id="map-heading" data-i18n="maharashtraMap">Maharashtra Land Parcel Map</h2>
+            <p data-i18n="exploreLandParcels">Explore land parcels across Maharashtra and view ownership information</p>
+          </div>
+
+          <div class="map-search" role="search">
+            <input id="mapPropertySearch" data-i18n-placeholder="searchMapPlaceholder" placeholder="Search by Survey Number, Owner Name, or Village" data-i18n-arialabel="searchMapPlaceholder" aria-label="Map property search" />
+            <button id="mapSearchBtn" data-i18n-arialabel="searchMapProperties" aria-label="Search map properties"><i class="fa-solid fa-magnifying-glass"></i> <span data-i18n="search">Search</span></button>
+          </div>
+
+          <div id="maharashtraMap" aria-label="Map showing land parcels"></div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Property Modal -->
+    <div class="property-modal" id="propertyModal" role="dialog" aria-modal="true" aria-hidden="true">
+      <div class="property-card" role="document" aria-labelledby="propTitle">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <div>
+            <h3 id="propTitle" data-i18n="parcel">Parcel</h3>
+            <div id="propSubtitle" style="color:var(--muted);font-size:0.95rem" data-i18n="detailsOwnership">Details & ownership</div>
+          </div>
+          <div>
+            <button class="close-modal" id="closeModal" data-i18n-arialabel="closePropertyDetails" aria-label="Close property details"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+        </div>
+
+        <div class="modal-grid">
+          <div class="modal-left">
+            <h3 id="modalSurvey" data-i18n="survey">Survey: -</h3>
+            <p id="modalOwner" style="color:var(--muted)" data-i18n="owner">Owner: -</p>
+
+            <div style="height:8px"></div>
+
+            <div class="modal-attr" id="modalAttrs">
+              <!-- attrs inserted here -->
+            </div>
+
+            <div class="property-actions">
+              <button class="btn btn-primary" id="contactOwnerBtn" data-i18n="contactOwner"><i class="fa-solid fa-envelope"></i> Contact Owner</button>
+              <button class="btn btn-outline" id="viewRecordBtn" data-i18n="viewRecord"><i class="fa-solid fa-file-lines"></i> View Record</button>
+            </div>
+          </div>
+
+          <div class="modal-right" aria-hidden="false">
+            <strong data-i18n="quickInfo">Quick Info</strong>
+            <div style="height:8px"></div>
+            <div class="k" style="color:var(--muted)" data-i18n="registrationDate">Registration Date</div>
+            <div class="v" id="modalRegDate">-</div>
+
+            <div style="height:8px"></div>
+            <div class="k" style="color:var(--muted)" data-i18n="type">Type</div>
+            <div class="v" id="modalType">-</div>
+
+            <div style="height:8px"></div>
+            <div class="k" style="color:var(--muted)" data-i18n="status">Status</div>
+            <div class="v" id="modalStatus">-</div>
+
+            <div style="height:12px"></div>
+            <div style="color:var(--muted);font-size:0.85rem" data-i18n="coordinates">Coordinates</div>
+            <div id="modalCoords" style="font-weight:700"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    
+
+    <!-- Land Parcels Grid -->
+    <section id="land-parcels" class="land-parcels" aria-labelledby="available-heading">
+      <div class="container">
+        <h2 id="available-heading" data-i18n="availableLandParcels">Available Land Parcels</h2>
+        <div class="land-grid" id="landGrid" aria-live="polite">
+          <!-- cards populate from JS -->
+        </div>
+
+        <div class="load-more">
+          <button class="load-more-btn" id="loadMoreBtn" data-i18n="loadMoreLands">Load More Lands</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Why OpenAcres -->
+    <section class="why-openacres">
+      <div class="container">
+        <div class="section-header">
+          <h2 data-i18n="whyChooseOpenAcres">Why Choose OpenAcres?</h2>
+          <p style="color:var(--muted)" data-i18n="experienceFuture">Experience the future of land management with our innovative platform</p>
+        </div>
+        <div class="features-grid" role="list">
+          <div class="feature-card" role="listitem"><div class="feature-icon"><i class="fa-solid fa-shield-halved"></i></div><h3 data-i18n="secureTransparent">Secure & Transparent</h3><p class="land-meta" data-i18n="immutableRecords">Immutable digital records for trust and compliance.</p></div>
+          <div class="feature-card" role="listitem"><div class="feature-icon"><i class="fa-solid fa-bolt"></i></div><h3 data-i18n="fastProcessing">Fast Processing</h3><p class="land-meta" data-i18n="streamlinedWorkflows">Streamlined workflows save time and effort.</p></div>
+          <div class="feature-card" role="listitem"><div class="feature-icon"><i class="fa-solid fa-handshake"></i></div><h3 data-i18n="trustedPlatform">Trusted Platform</h3><p class="land-meta" data-i18n="usedByLandowners">Used by landowners and professionals alike.</p></div>
+          <div class="feature-card" role="listitem"><div class="feature-icon"><i class="fa-solid fa-leaf"></i></div><h3 data-i18n="ecoFriendly">Eco Friendly</h3><p class="land-meta" data-i18n="lessPaper">Less paper, more impact.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section id="how-it-works" class="how-it-works" aria-labelledby="how-heading">
+      <div class="container">
+        <div class="section-header">
+          <h2 id="how-heading" data-i18n="howOpenAcresWorks">How OpenAcres Works</h2>
+          <p class="land-meta" data-i18n="simpleSteps">Simple steps to manage your land parcels efficiently</p>
+        </div>
+        <div class="steps-container">
+          <div class="step"><div class="step-number">1</div><div><h3 data-i18n="registerYourLand">Register Your Land</h3><p class="land-meta" data-i18n="submitDetails">Submit land details & documents.</p></div></div>
+          <div class="step"><div class="step-number">2</div><div><h3 data-i18n="verificationProcess">Verification Process</h3><p class="land-meta" data-i18n="teamVerifies">Team verifies & creates digital record.</p></div></div>
+          <div class="step"><div class="step-number">3</div><div><h3 data-i18n="manageTransfer">Manage & Transfer</h3><p class="land-meta" data-i18n="easilyManage">Easily manage or transfer ownership.</p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="testimonials">
+      <div class="container">
+        <div class="section-header">
+          <h2 data-i18n="whatOurUsersSay">What Our Users Say</h2>
+          <p class="land-meta" data-i18n="hearFromLandowners">Hear from landowners who have transformed their land management experience</p>
+        </div>
+        <div class="testimonials-grid">
+          <div class="testimonial-card"><div class="testimonial-content"><p data-i18n="testimonial1">"OpenAcres made land registration so simple — months became days."</p></div><div style="display:flex;align-items:center;margin-top:10px"><div class="author-avatar"><i class="fa-solid fa-user"></i></div><div style="margin-left:8px"><strong data-i18n="author1">Sarah Johnson</strong><div class="land-meta" data-i18n="role1">Landowner</div></div></div></div>
+          <div class="testimonial-card"><div class="testimonial-content"><p data-i18n="testimonial2">"Transparent and secure records gave me full confidence."</p></div><div style="display:flex;align-items:center;margin-top:10px"><div class="author-avatar"><i class="fa-solid fa-user"></i></div><div style="margin-left:8px"><strong data-i18n="author2">Michael Chen</strong><div class="land-meta" data-i18n="role2">Developer</div></div></div></div>
+          <div class="testimonial-card"><div class="testimonial-content"><p data-i18n="testimonial3">"The dashboard keeps multiple properties organized and actionable."</p></div><div style="display:flex;align-items:center;margin-top:10px"><div class="author-avatar"><i class="fa-solid fa-user"></i></div><div style="margin-left:8px"><strong data-i18n="author3">Emily Rodriguez</strong><div class="land-meta" data-i18n="role3">Manager</div></div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section class="contact" aria-labelledby="contact-heading">
+      <div class="container">
+        <div class="contact-content">
+          <div class="contact-info">
+            <h2 id="contact-heading" data-i18n="getInTouch">Get in Touch</h2>
+            <p class="land-meta" data-i18n="haveQuestions">Have questions about land registration or need support? We're here to help.</p>
+            <div style="height:10px"></div>
+            <div class="contact-details">
+              <div class="contact-item"><i class="fa-solid fa-envelope"></i> <span>support@openacres.com</span></div>
+              <div class="contact-item"><i class="fa-solid fa-phone"></i> <span>+1 (555) 123-4567</span></div>
+              <div class="contact-item"><i class="fa-solid fa-location-dot"></i> <span>123 Green Valley, CA</span></div>
+            </div>
+          </div>
+
+          <div class="contact-form" aria-hidden="false">
+            <form id="contactForm" novalidate>
+              <div class="form-group"><input id="contactName" type="text" data-i18n-placeholder="yourName" placeholder="Your Name" required aria-required="true" /></div>
+              <div class="form-group"><input id="contactEmail" type="email" data-i18n-placeholder="yourEmail" placeholder="Your Email" required aria-required="true" /></div>
+              <div class="form-group"><input id="contactSubject" type="text" data-i18n-placeholder="subject" placeholder="Subject" required aria-required="true" /></div>
+              <div class="form-group"><textarea id="contactMessage" data-i18n-placeholder="yourMessage" placeholder="Your Message" rows="5" required aria-required="true"></textarea></div>
+              <div style="display:flex;justify-content:flex-end"><button type="submit" class="submit-btn" data-i18n="sendMessage">Send Message</button></div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer" role="contentinfo">
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-section">
+          <div class="footer-logo"><i class="fa-solid fa-seedling"></i> <strong style="margin-left:8px">OpenAcres</strong></div>
+          <p class="land-meta">Revolutionizing land management with transparency, security, and efficiency.</p>
+        </div>
+        <div class="footer-section">
+          <h4 data-i18n="quickLinks">Quick Links</h4>
+          <ul style="list-style:none;padding:0;margin:0">
+            <li><a href="#how-it-works" data-i18n="about">About</a></li>
+            <li><a href="#" data-i18n="services">Services</a></li>
+            <li><a href="#land-parcels" data-i18n="landSearch">Land Search</a></li>
+            <li><a href="#contact-heading" data-i18n="support">Support</a></li>
+          </ul>
+        </div>
+        <div class="footer-section">
+          <h4 data-i18n="legal">Legal</h4>
+          <ul style="list-style:none;padding:0;margin:0">
+            <li><a href="#" data-i18n="privacyPolicy">Privacy Policy</a></li>
+            <li><a href="#" data-i18n="terms">Terms</a></li>
+            <li><a href="#" data-i18n="compliance">Compliance</a></li>
+          </ul>
+        </div>
+        <div class="footer-section">
+          <h4 data-i18n="connect">Connect</h4>
+          <div class="social-links">
+            <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook"></i></a>
+            <a href="#" aria-label="Twitter"><i class="fa-brands fa-x-twitter"></i></a>
+            <a href="#" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
+            <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+          </div>
+        </div>
+      </div>
+
+      <div style="padding-top:12px;text-align:center;color:var(--muted)">&copy; 2025 OpenAcres. <span data-i18n="allRightsReserved">All rights reserved.</span></div>
+    </div>
+  </footer>
+
+  <!-- Chatbot -->
+  <button class="chatbot-button" id="chatbotBtn" data-i18n-arialabel="openChat" aria-label="Open chat"><i class="fa-solid fa-comment-dots"></i></button>
+
+  <div class="chatbot-window" id="chatbotWindow" aria-hidden="true">
+    <div class="chatbot-header" data-i18n="openAcresAIBot">OpenAcres AI Bot <button style="background:transparent;border:none;color:white" id="chatClose" data-i18n-arialabel="closeChat" aria-label="Close chat"><i class="fa-solid fa-times"></i></button></div>
+    <div class="chatbot-body" id="chatbotBody">
+      <div class="chat-message bot-message"><div class="bot-bubble"><i class="fa-solid fa-robot"></i> <span data-i18n="chatbotWelcome">Hello! Ask me about parcels, search tips or how to register land.</span></div></div>
+    </div>
+    <div class="chatbot-input">
+      <input id="chatInput" data-i18n-placeholder="typeYourMessage" placeholder="Type your message..." data-i18n-arialabel="chatInput" aria-label="Chat input" />
+      <button id="chatSend" data-i18n-arialabel="sendChat" aria-label="Send chat"><i class="fa-solid fa-paper-plane"></i></button>
+    </div>
+  </div>
+
+  <!-- External scripts (deferred) -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" defer></script>
+
+  <script>
+    // Inline JS (deferred execution using DOMContentLoaded)
+    document.addEventListener('DOMContentLoaded', () => {
+
+      /***********************
+       * Sample property data (same as provided) but formatted
+       ***********************/
+      const propertyData = [
+        {
+          id: 1,
+          surveyNumber: "SURVEY-101",
+          owner: "John Doe",
+          location: "Pune",
+          village: "Kothrud",
+          taluka: "Haveli",
+          district: "Pune",
+          area: 2.5,
+          areaLabel: "2.5 Acres",
+          status: "available",
+          regDate: "2023-01-15",
+          type: "Agricultural",
+          coordinates: [18.5091, 73.8074] // Kothrud, Pune
+        },
+        {
+          id: 2,
+          surveyNumber: "SURVEY-102",
+          owner: "Jane Smith",
+          location: "Mumbai",
+          village: "Andheri",
+          taluka: "Andheri",
+          district: "Mumbai Suburban",
+          area: 1.2,
+          areaLabel: "1.2 Acres",
+          status: "disputed",
+          regDate: "2022-11-20",
+          type: "Residential",
+          coordinates: [19.1136, 72.8695] // Andheri, Mumbai
+        },
+        {
+          id: 3,
+          surveyNumber: "SURVEY-103",
+          owner: "Ram Sharma",
+          location: "Nagpur",
+          village: "Hingna",
+          taluka: "Hingna",
+          district: "Nagpur",
+          area: 5.0,
+          areaLabel: "5.0 Acres",
+          status: "available",
+          regDate: "2024-03-10",
+          type: "Commercial",
+          coordinates: [21.0900, 78.9500] // Hingna, Nagpur
+        },
+        {
+          id: 4,
+          surveyNumber: "SURVEY-104",
+          owner: "Priya Singh",
+          location: "Nashik",
+          village: "Nashik Road",
+          taluka: "Nashik",
+          district: "Nashik",
+          area: 0.8,
+          areaLabel: "0.8 Acres",
+          status: "available",
+          regDate: "2023-07-01",
+          type: "Residential",
+          coordinates: [20.0000, 73.8000] // Nashik Road, Nashik
+        },
+        {
+          id: 5,
+          surveyNumber: "SURVEY-105",
+          owner: "Amit Patel",
+          location: "Aurangabad",
+          village: "Waluj",
+          taluka: "Aurangabad",
+          district: "Aurangabad",
+          area: 3.1,
+          areaLabel: "3.1 Acres",
+          status: "available",
+          regDate: "2024-01-20",
+          type: "Industrial",
+          coordinates: [19.8762, 75.3433] // Waluj, Aurangabad
+        }
+      ];
+
+      /***********************
+       * Utility helpers
+       ***********************/
+      const el = id => document.getElementById(id);
+      const debounce = (fn, delay=250) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(()=>fn(...a), delay); }; };
+
+      /***********************
+       * Populate district dropdown (sample list)
+       ***********************/
+      const districts = [
+        "Mumbai City","Mumbai Suburban","Thane","Pune","Nagpur","Nashik","Aurangabad",
+        "Kolhapur","Satara","Sangli","Ratnagiri","Sindhudurg","Raigad","Ahmednagar",
+        "Jalgaon","Dhule","Nandurbar","Jalna","Parbhani","Hingoli","Beed","Latur",
+        "Osmanabad","Nanded","Washim","Buldhana","Akola","Amravati","Yavatmal",
+        "Wardha","Bhandara","Gondia","Chandrapur","Gadchiroli"
+      ];
+      const districtSelect = el('districtSearch');
+      districts.forEach(d => {
+        const o = document.createElement('option'); o.value = d; o.textContent = d; districtSelect.appendChild(o);
+      });
+
+      // Taluka / Village sample mapping (minimal for demo)
+      const talukaMap = {
+        "Pune": ["Haveli","Mulshi","Maval"],
+        "Mumbai": ["Andheri","Bandra","Dadar"],
+        "Nagpur": ["Katol","Hingna"],
+        "Nashik": ["Nashik","Igatpuri"],
+        "Aurangabad": ["Aurangabad","Gondeshwar"]
+      };
+      const talukaSelect = el('talukaSearch');
+      const villageSelect = el('villageSearch');
+
+      districtSelect.addEventListener('change', (e) => {
+        const val = e.target.value;
+        talukaSelect.innerHTML = '<option value="">Select Taluka</option>';
+        villageSelect.innerHTML = '<option value="">Select Village</option>';
+        if(talukaMap[val]) {
+          talukaMap[val].forEach(t => { const o = document.createElement('option'); o.value = t; o.textContent = t; talukaSelect.appendChild(o); });
+        }
+      });
+
+      talukaSelect.addEventListener('change', (e) => {
+        const val = e.target.value;
+        villageSelect.innerHTML = '<option value="">Select Village</option>';
+        if(val) {
+          // tiny demo: just create two villages based on taluka
+          ['Village A','Village B'].forEach(v => {
+            const o = document.createElement('option'); o.value = `${val} ${v}`; o.textContent = `${val} ${v}`; villageSelect.appendChild(o);
+          });
+        }
+      });
+
+      /***********************
+       * Map initialization
+       ***********************/
+      // Wait until Leaflet script is available
+      function whenLeafletReady(cb) {
+        if (window.L && L.tileLayer) return cb();
+        setTimeout(()=>whenLeafletReady(cb), 120);
+      }
+
+      whenLeafletReady(() => {
+        const map = L.map('maharashtraMap', { zoomControl: true }).setView([19.7515, 75.7139], 7);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+
+        // marker cluster group
+        const markersGroup = L.markerClusterGroup();
+
+        // store mapping of property id -> marker for quick access
+        const markerById = {};
+
+        map.addLayer(markersGroup);
+
+        // Expose map & markers globally for other operations
+        window._openAcresMap = { map, markersGroup, markerById };
+
+        // Add markers for propertyData
+        propertyData.forEach(p => {
+          const marker = L.marker(p.coordinates)
+            .bindPopup(`<b>${p.surveyNumber}</b><br>${p.owner}<br>${p.village}, ${p.district}<br>Status: ${p.status}`);
+          markersGroup.addLayer(marker);
+          markerById[p.id] = marker; // Store marker for easy access
+        });
+        map.addLayer(markersGroup); // Add the cluster group to the map
+      });
+
+      /***********************
+       * Render Land Grid & interactions
+       ***********************/
+      const landGrid = el('landGrid');
+
+     function createCardHTML(p) {
+  const statusClass = p.status.toLowerCase() === 'available' ? 'available' : 'disputed';
+  return `
+    <div class="land-card" data-id="${p.id}" tabindex="0" role="button" aria-pressed="false" aria-label="Open parcel ${p.surveyNumber}">
+      <div class="land-top">
+        <div>
+          <div class="land-title">${p.surveyNumber}</div>
+          <div class="land-meta">${p.village}, ${p.taluka}</div>
+        </div>
+        <div style="text-align:right">
+          <div class="badge ${statusClass}">${p.status}</div>
+          <div style="margin-top:8px;font-weight:700">${p.areaLabel}</div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div class="land-meta">Owner: ${p.owner}</div>
+        <div style="color:var(--muted);font-size:0.9rem">${p.regDate.split('-').reverse().join('/')}</div>
+      </div>
+    </div>
+  `;
+}
+
+      function renderCards(list) {
+        landGrid.innerHTML = list.map(createCardHTML).join('');
+        // attach click handlers
+        document.querySelectorAll('.land-card').forEach(card => {
+          card.addEventListener('click', () => {
+            const id = Number(card.dataset.id);
+            const prop = propertyData.find(x => x.id === id);
+            if(prop) openPropertyModal(prop);
+            // center map on marker if available
+            if(window._openAcresMap && window._openAcresMap.markerById && window._openAcresMap.map) {
+              const m = window._openAcresMap.markerById[id];
+              if(m){
+                window._openAcresMap.map.setView(m.getLatLng(), 12, {animate:true});
+                m.openPopup();
+              }
+            }
+          });
+          // keyboard activation
+          card.addEventListener('keydown', (ev) => { if(ev.key === 'Enter' || ev.key === ' ') card.click(); });
+        });
+
+        document.querySelectorAll('.mark-dispute-btn').forEach(button => {
+          button.addEventListener('click', (event) => {
+            event.stopPropagation(); // Prevent the card click event from firing
+            const id = Number(button.dataset.id);
+            markLandAsDisputed(id);
+          });
+        });
+      }
+
+      function markLandAsDisputed(landId) {
+        console.log(`Attempting to mark land with ID ${landId} as disputed.`);
+        // Here you would typically make an API call to update the land status
+        alert(`Land ${landId} marked for dispute (action not yet implemented).`);
+      }
+
+      // initial display
+      let visibleCount = 3;
+      function loadInitial() {
+        renderCards(propertyData.slice(0, visibleCount));
+      }
+      loadInitial();
+
+      // load more
+      el('loadMoreBtn').addEventListener('click', () => {
+        visibleCount = Math.min(propertyData.length, visibleCount + 3);
+        renderCards(propertyData.slice(0, visibleCount));
+        if(visibleCount >= propertyData.length) el('loadMoreBtn').textContent = 'No more parcels';
+      });
+
+      /***********************
+       * Property Modal interactions
+       ***********************/
+      const propertyModal = el('propertyModal');
+      const closeModal = el('closeModal');
+
+      function openPropertyModal(property) {
+        el('propTitle').textContent = property.surveyNumber;
+        el('propSubtitle').textContent = `${property.village}, ${property.taluka}, ${property.district}`;
+        el('modalSurvey').textContent = `Survey: ${property.surveyNumber}`;
+        el('modalOwner').textContent = `Owner: ${property.owner}`;
+        el('modalRegDate').textContent = (new Date(property.regDate)).toLocaleDateString();
+        el('modalType').textContent = property.type;
+        el('modalStatus').textContent = property.status;
+        el('modalCoords').textContent = property.coordinates.join(', ');
+        // attributes grid
+        el('modalAttrs').innerHTML = `
+          <div><div class="k">Area</div><div class="v">${property.areaLabel}</div></div>
+          <div><div class="k">UID</div><div class="v">${property.surveyNumber.split('/').join('-')}</div></div>
+          <div><div class="k">Registered</div><div class="v">${(new Date(property.regDate)).toLocaleDateString()}</div></div>
+          <div><div class="k">Parcel Type</div><div class="v">${property.type}</div></div>
+        `;
+        propertyModal.classList.add('open');
+        propertyModal.setAttribute('aria-hidden','false');
+      }
+
+      closeModal.addEventListener('click', () => {
+        propertyModal.classList.remove('open');
+        propertyModal.setAttribute('aria-hidden','true');
+      });
+      propertyModal.addEventListener('click', (e) => { if(e.target === propertyModal) { closeModal.click(); } });
+
+      /***********************
+       * Map search & global search
+       ***********************/
+      const mapSearchInput = el('mapPropertySearch');
+      const mapSearchBtn = el('mapSearchBtn');
+
+      function performMapSearch(term) {
+        if(!term) return alert('Please enter a search term');
+        term = term.toLowerCase();
+        const matches = propertyData.filter(p =>
+          p.surveyNumber.toLowerCase().includes(term) ||
+          p.owner.toLowerCase().includes(term) ||
+          p.village.toLowerCase().includes(term)
+        );
+        if(matches.length === 0) return alert('No properties found matching your search');
+        // zoom to first match
+        const first = matches[0];
+        if(window._openAcresMap && window._openAcresMap.map) {
+          window._openAcresMap.map.setView(first.coordinates, 12, {animate:true});
+          const marker = window._openAcresMap.markerById[first.id];
+          if(marker) marker.openPopup();
+        }
+        if(matches.length > 1) setTimeout(()=>alert(`Found ${matches.length} properties. Zoomed to the first match.`), 500);
+      }
+
+      mapSearchBtn.addEventListener('click', () => performMapSearch(mapSearchInput.value));
+      mapSearchInput.addEventListener('keydown', (e) => { if(e.key === 'Enter') performMapSearch(e.target.value); });
+
+      // main search (filter & search grid)
+      const searchBtn = el('searchBtn');
+      const surveySearch = el('surveySearch');
+      const uidSearch = el('uidSearch');
+      const areaFilter = el('areaFilter');
+      const statusFilter = el('statusFilter');
+
+      function matchesFilters(p) {
+        // survey
+        if(surveySearch.value && !p.surveyNumber.toLowerCase().includes(surveySearch.value.toLowerCase())) return false;
+        if(uidSearch.value && !p.surveyNumber.toLowerCase().includes(uidSearch.value.toLowerCase())) return false;
+        // area
+        const areaSel = areaFilter.value;
+        if(areaSel === 'small' && !(p.area < 1)) return false;
+        if(areaSel === 'medium' && !(p.area >= 1 && p.area <= 5)) return false;
+        if(areaSel === 'large' && !(p.area > 5)) return false;
+        // status
+        if(statusFilter.value && p.status.toLowerCase() !== statusFilter.value.toLowerCase()) return false;
+        // district/taluka/village selectors
+        if(districtSelect.value && p.district !== districtSelect.value) return false;
+        if(talukaSelect.value && p.taluka !== talukaSelect.value) return false;
+        if(villageSelect.value && p.village !== villageSelect.value) return false;
+        return true;
+      }
+
+      function performSearch() {
+        const filtered = propertyData.filter(matchesFilters);
+        if(filtered.length === 0) {
+          landGrid.innerHTML = `<div style="padding:12px;color:var(--muted)">No parcels match your criteria.</div>`;
+          return;
+        }
+        renderCards(filtered);
+        // optionally zoom to first result
+        const first = filtered[0];
+        if(window._openAcresMap && window._openAcresMap.map) {
+          window._openAcresMap.map.setView(first.coordinates, 9, {animate:true});
+        }
+      }
+
+      searchBtn.addEventListener('click', performSearch);
+      // debounce for changing filters and instant feedback
+      [surveySearch, uidSearch, areaFilter, statusFilter, districtSelect, talukaSelect, villageSelect].forEach(i => {
+        i.addEventListener('change', debounce(performSearch, 300));
+        i.addEventListener('input', debounce(performSearch, 300));
+      });
+
+      /***********************
+       * Contact form handling (client demo)
+       ***********************/
+      const contactForm = el('contactForm');
+      contactForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        // basic validation
+        if(!el('contactName').value.trim() || !el('contactEmail').value.trim() || !el('contactMessage').value.trim()) {
+          return alert('Please fill all required fields');
+        }
+        // demo: show success and reset
+        alert('Thank you! Your message has been sent (demo).');
+        contactForm.reset();
+      });
+
+      /***********************
+       * Small polish: smooth scroll for nav links
+       ***********************/
+      document.querySelectorAll('a[href^="#"]').forEach(a => {
+        a.addEventListener('click', (e) => {
+          const target = document.querySelector(a.getAttribute('href'));
+          if(target){ e.preventDefault(); target.scrollIntoView({behavior:'smooth', block:'start'}); }
+        });
+      });
+
+      /***********************
+       * Initial cards and light animations
+       ***********************/
+      // staggered reveal
+      setTimeout(()=> {
+        document.querySelectorAll('.land-card').forEach((c,i)=> {
+          c.style.transitionDelay = `${i * 50}ms`;
+          c.style.opacity = 1;
+        });
+      }, 120);
+
+      // accessibility: focus outline improvements
+      document.addEventListener('keydown', (e) => {
+        if(e.key === 'Tab') document.body.classList.add('user-is-tabbing');
+      });
+
+    }); // DOMContentLoaded end
+  </script>
+  <script src="js/main.js"></script>
+  <script src="js/chatbot.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/n18n.js"></script>
+</body>

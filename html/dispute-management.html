@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dispute Management | Land Registry</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <link rel="stylesheet" href="../css/style.css"/>
+</head>
+<body>
+  <div class="container-fluid">
+    <div class="row">
+      <!-- Sidebar -->
+      <div class="col-md-3 col-lg-2 sidebar p-0" id="sidebar-container"></div>
+
+      <!-- Main Content -->
+      <div class="col-md-9 col-lg-10 main-content">
+        <h2 class="mb-4">Dispute Management</h2>
+
+        <ul class="nav nav-tabs mb-4" id="disputeTabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="notifications-tab" data-bs-toggle="tab" data-bs-target="#notifications" type="button" role="tab">Dispute Notifications</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="new-tab" data-bs-toggle="tab" data-bs-target="#new" type="button" role="tab">New Dispute</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="active-tab" data-bs-toggle="tab" data-bs-target="#active" type="button" role="tab">Active Disputes</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="resolved-tab" data-bs-toggle="tab" data-bs-target="#resolved" type="button" role="tab">Resolved Disputes</button>
+          </li>
+        </ul>
+
+        <div class="tab-content" id="disputeTabsContent">
+          <!-- Dispute Notifications Tab -->
+          <div class="tab-pane fade show active" id="notifications" role="tabpanel">
+            <div class="card module-card">
+              <div class="card-header">
+                <h5 class="mb-0">Dispute Notifications</h5>
+              </div>
+              <div class="card-body">
+                <div class="table-responsive">
+                  <table class="table table-hover">
+                    <thead>
+                      <tr>
+                        <th>Survey Number</th>
+                        <th>Reason</th>
+                        <th>Reported By</th>
+                        <th>Case</th>
+                        <th>Date</th>
+                        <th>7/12 Document</th>
+                        <th>Court Case Paper</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="dispute-notifications-tbody">
+                      <!-- Dispute notifications will be populated here -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- New Dispute Tab -->
+          <div class="tab-pane fade" id="new" role="tabpanel">
+            <div class="card module-card">
+              <div class="card-header">
+                <h5 class="mb-0">Flag Land as Disputed</h5>
+              </div>
+              <div class="card-body">
+                <form id="flagDisputeForm">
+                  <div class="row">
+                    <div class="col-md-6">
+                      <div class="mb-3">
+                        <label class="form-label">Survey Number</label>
+                        <input type="text" class="form-control" name="surveyNumber" required>
+                      </div>
+                      <div class="mb-3">
+                        <label class="form-label">Reporter Wallet</label>
+                        <input type="text" class="form-control" name="reporterWallet" required>
+                      </div>
+                    </div>
+                    <div class="col-md-6">
+                      <div class="mb-3">
+                        <label class="form-label">Case Reference Number</label>
+                        <input type="text" class="form-control" name="caseReferenceNumber" required>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">Reason for Dispute</label>
+                    <textarea class="form-control" name="reason" rows="3" required></textarea>
+                  </div>
+                  
+                  <button type="submit" class="btn btn-danger">
+                    <i class="fas fa-flag"></i> Flag as Disputed
+                  </button>
+                </form>
+                <div class="response-area mt-3" id="flagDisputeResponse"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Active Disputes Tab -->
+          <div class="tab-pane fade" id="active" role="tabpanel">
+            <div class="card module-card">
+              <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Active Disputes</h5>
+                <small id="activeDisputeCount">8 active disputes</small>
+              </div>
+              <div class="card-body">
+                <div class="table-responsive">
+                  <table class="table table-hover">
+                    <thead>
+                      <tr>
+                        <th>Case ID</th>
+                        <th>Survey #</th>
+                        <th>Reporter</th>
+                        <th>Date Reported</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="activeDisputeTableBody">
+                      <!-- Active disputes go here -->
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- Pagination -->
+                <nav aria-label="Dispute pagination">
+                  <ul class="pagination justify-content-center" id="activeDisputesPagination">
+                    <!-- Pagination links will be inserted here by JavaScript -->
+                  </ul>
+                </nav>
+              </div>
+            </div>
+          </div>
+
+          <!-- Resolve Dispute Modal -->
+          <div class="modal fade" id="resolveDisputeModal" tabindex="-1" aria-labelledby="resolveDisputeModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h5 class="modal-title" id="resolveDisputeModalLabel">Resolve Dispute</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="resolveDisputeForm">
+                  <div class="modal-body">
+                    <div class="mb-3">
+                      <label for="resolveCaseId" class="form-label">Case ID</label>
+                      <input type="text" class="form-control" id="resolveCaseId" name="caseId" readonly>
+                    </div>
+                    <div class="mb-3">
+                      <label for="resolveSurveyNumber" class="form-label">Survey Number</label>
+                      <input type="text" class="form-control" id="resolveSurveyNumber" name="surveyNumber" readonly>
+                    </div>
+                    <div class="mb-3">
+                      <label for="resolutionSummary" class="form-label">Resolution Summary</label>
+                      <textarea class="form-control" id="resolutionSummary" name="resolutionSummary" rows="4" required></textarea>
+                    </div>
+                    <div class="mb-3">
+                      <label for="resolveSupportingDocuments" class="form-label">Supporting Documents (Optional)</label>
+                      <input type="file" class="form-control" id="resolveSupportingDocuments" name="supportingDocuments" multiple>
+                    </div>
+                  </div>
+                  <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Resolve Dispute</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dispute Details Modal -->
+          <div class="modal fade" id="disputeDetailsModal" tabindex="-1" aria-labelledby="disputeDetailsModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h5 class="modal-title" id="disputeDetailsModalLabel">Dispute Details</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="disputeDetailsContent">
+                  <!-- Dispute details will be loaded here -->
+                </div>
+                <div class="modal-footer">
+                  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Unflag Dispute Modal -->
+          <div class="modal fade" id="unflagDisputeModal" tabindex="-1" aria-labelledby="unflagDisputeModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h5 class="modal-title" id="unflagDisputeModalLabel">Unflag Dispute</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="unflagDisputeForm">
+                  <div class="modal-body">
+                    <div class="mb-3">
+                      <label for="unflagSurveyNumber" class="form-label">Survey Number</label>
+                      <input type="text" class="form-control" id="unflagSurveyNumber" name="surveyNumber" required>
+                    </div>
+                  </div>
+                  <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Unflag Dispute</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <!-- Resolved Disputes Tab -->
+          <div class="tab-pane fade" id="resolved" role="tabpanel">
+            <div class="card module-card">
+              <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Resolved Disputes</h5>
+                <small id="resolvedDisputeCount">42 resolved disputes</small>
+              </div>
+              <div class="card-body">
+                <div class="table-responsive">
+                  <table class="table table-hover">
+                    <thead>
+                      <tr>
+                        <th>Case ID</th>
+                        <th>Survey #</th>
+                        <th>Resolution</th>
+                        <th>Date Resolved</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="resolvedDisputeTableBody">
+                      <!-- Resolved disputes go here -->
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- Pagination -->
+                <nav aria-label="Resolved dispute pagination">
+                  <ul class="pagination justify-content-center" id="resolvedDisputesPagination">
+                    <!-- Pagination links will be inserted here by JavaScript -->
+                  </ul>
+                </nav>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dispute Notifications Tab -->
+          <div class="tab-pane fade" id="notifications" role="tabpanel">
+            <div class="card module-card">
+              <div class="card-header">
+                <h5 class="mb-0">Dispute Notifications</h5>
+              </div>
+              <div class="card-body">
+                <div class="table-responsive">
+                  <table class="table table-hover">
+                    <thead>
+                      <tr>
+                        <th>Survey Number</th>
+                        <th>Reason</th>
+                        <th>Reported By</th>
+                        <th>Case</th>
+                        <th>Date</th>
+                        <th>7/12 Document</th>
+                        <th>Court Case Paper</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="dispute-notifications-tbody">
+                      <!-- Dispute notifications will be populated here -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div> <!-- tab-content -->
+      </div> <!-- main content -->
+    </div>
+  </div>
+
+  <!-- Bootstrap JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Page-specific JS -->
+  <script src="../js/dispute-management.js" type="module"></script>
+
+  <!-- Sidebar Loader -->
+  <script>
+    fetch('sidebar.html')
+      .then(res => res.text())
+      .then(html => document.getElementById('sidebar-container').innerHTML = html)
+      .catch(err => console.error('Sidebar load failed:', err));
+  </script>
+</body>
+</html>

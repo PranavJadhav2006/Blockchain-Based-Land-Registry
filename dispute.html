@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Dispute Land - OpenAcres</title>
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome (single include) -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="header" role="banner">
+    <div class="container">
+      <div class="header-content" role="navigation" aria-label="Main navigation">
+        <div class="logo" aria-hidden="false">
+          <i class="fa-solid fa-seedling"></i>
+          <span>OpenAcres</span>
+        </div>
+
+        <nav class="nav-menu" aria-label="Primary">
+          <a class="nav-link" href="index.html"><i class="fa-solid fa-home"></i> Home</a>
+          <a class="nav-link" href="registerLand.html"><i class="fa-solid fa-plus-circle"></i> Register Land</a>
+          <a class="nav-link" href="dashboard.html"><i class="fas fa-user-circle"></i> Profile</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="dispute-section">
+      <div class="container">
+        <div class="property-card" role="document" aria-labelledby="disputeTitle">
+          <div class="modal-header">
+            <h3 id="disputeTitle">Mark Land as Disputed</h3>
+            <div class="modal-subtitle">Provide details for the dispute</div>
+          </div>
+
+          <form id="disputeForm">
+            <input type="hidden" id="disputeLandId" name="landId">
+
+            <div class="info-section">
+              <h3>Land Information</h3>
+              <div class="detail-group">
+                <label for="disputeSurveyNumber">Survey Number:</label>
+                <input type="text" id="disputeSurveyNumber" name="disputeSurveyNumber" value="-" placeholder="Enter Survey Number">
+              </div>
+              <div class="detail-group">
+                <label for="disputeTitleInfo">Title:</label>
+                <input type="text" id="disputeTitleInfo" name="disputeTitleInfo" value="-" placeholder="Enter Title">
+              </div>
+              <div class="detail-group">
+                <label for="disputeOwner">Owner:</label>
+                <input type="text" id="disputeOwner" name="disputeOwner" value="-" placeholder="Enter Owner">
+              </div>
+              <div class="detail-group">
+                <label for="disputeLocation">Location:</label>
+                <input type="text" id="disputeLocation" name="disputeLocation" value="-" placeholder="Enter Location">
+              </div>
+            </div>
+
+            <div class="info-section">
+              <h3>Dispute Information</h3>
+              <div class="detail-group">
+                <label for="disputeCaseId">Case ID:</label>
+                <input type="text" id="disputeCaseId" name="disputeCaseId" value="-" placeholder="Enter Case ID">
+              </div>
+              <div class="detail-group">
+                <label for="disputeReporter">Reporter:</label>
+                <input type="text" id="disputeReporter" name="disputeReporter" value="-" placeholder="Enter Reporter" readonly>
+              </div>
+              <div class="detail-group">
+                <label for="disputeReporterAddress">Reporter Address:</label>
+                <input type="text" id="disputeReporterAddress" name="disputeReporterAddress" value="-" placeholder="Enter Reporter Address" readonly>
+              </div>
+              <div class="detail-group">
+                <label for="disputeReportedDate">Reported Date:</label>
+                <input type="text" id="disputeReportedDate" name="disputeReportedDate" value="-" placeholder="Enter Reported Date">
+              </div>
+              <div class="detail-group">
+                <label for="disputeStatus">Status:</label>
+                <input type="text" id="disputeStatus" name="disputeStatus" value="-" placeholder="Enter Status">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="disputeReason">Reason for Dispute</label>
+              <select id="disputeReason" name="reason" required>
+                <option value="">Select a reason</option>
+                <option value="boundary">Boundary Dispute</option>
+                <option value="ownership">Ownership Claim</option>
+                <option value="data_error">Incorrect Data</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="disputeDescription">Description</label>
+              <textarea id="disputeDescription" name="description" rows="5" placeholder="Provide detailed information about the dispute" required></textarea>
+            </div>
+            <div class="form-group">
+              <label for="sevenTwelveDoc">7/12 Document</label>
+              <input type="file" id="sevenTwelveDoc" name="sevenTwelveDoc" accept=".pdf,.jpg,.jpeg,.png">
+            </div>
+            <div class="form-group">
+              <label for="courtCasePaper">Court Case Paper</label>
+              <input type="file" id="courtCasePaper" name="courtCasePaper" accept=".pdf,.jpg,.jpeg,.png">
+            </div>
+            
+            <div class="form-group">
+              <label for="disputeContact">Contact Email (Optional)</label>
+              <input type="email" id="disputeContact" name="contact" placeholder="Enter your email for follow-up">
+            </div>
+            <div class="form-actions">
+              <button type="button" class="btn btn-outline" id="cancelDisputeBtn">Cancel</button>
+              <button type="submit" class="btn btn-primary submit-btn">Submit Dispute</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/dataUtils.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/dispute.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,268 @@
+:root {
+  --primary: #556B2F;
+  --secondary: #F5F1E3;
+  --accent: #D36B00;
+  --highlight: #9BCF53;
+  --text-dark: #2E2E2E;
+  --text-light: #555;
+  --border: #ccc;
+  --bg-white: #ffffff;
+  --bg-note: #fffbe6;
+  --shadow: rgba(46, 46, 46, 0.1);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background-color: var(--secondary);
+  color: var(--text-dark);
+  margin: 0;
+}
+
+/* Header Styles */
+.header {
+  position: sticky; /* makes it stick to the top */
+  top: 0;
+  z-index: 1000; /* stays on top */
+  background-color: var(--bg-white); /* white background */
+  padding: 1rem 0;
+  box-shadow: 0 2px 4px var(--shadow); /* optional shadow for separation */
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 0;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: var(--primary);
+}
+
+.logo i {
+    font-size: 2rem;
+    color: var(--highlight-mint);
+}
+
+.nav-menu {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+}
+
+.nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-decoration: none;
+    color: var(--neutral-charcoal);
+    font-weight: 500;
+    transition: color 0.3s ease;
+}
+
+.nav-link:hover {
+    color: var(--primary);
+}
+
+.auth-section {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.login-btn {
+    background-color: var(--primary);
+    color: var(--white);
+    border: none;
+    padding: 0.5rem 1.5rem;
+    border-radius: 25px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: background-color 0.3s ease;
+}
+
+.login-btn:hover {
+    background-color: var(--accent);
+}
+
+.profile-icon {
+    font-size: 2rem;
+    color: var(--primary);
+    cursor: pointer;
+    transition: color 0.3s ease;
+}
+
+.profile-icon:hover,
+.profile-icon.active {
+    color: var(--accent);
+}
+
+
+h1 {
+  margin-top: 10px;
+  color: var(--primary);
+  font-size: 2rem;
+  margin-bottom: 0.25rem;
+}
+
+.subtitle {
+  font-size: 1rem;
+  margin-bottom: 2rem;
+  color: var(--text-light);
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+
+.form-wrapper {
+  display: flex;
+  gap: 2rem;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+/* === FORM === */
+.form-section {
+  flex: 2;
+  background: var(--bg-white);
+  padding: 2rem;
+  border-radius: 10px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.05);
+  min-width: 320px;
+}
+
+fieldset {
+  border: none;
+  margin-bottom: 2rem;
+}
+
+legend {
+  font-size: 1.25rem;
+  font-weight: bold;
+  margin-bottom: 1rem;
+  color: var(--accent);
+}
+
+label {
+  display: block;
+  margin-top: 1rem;
+  margin-bottom: 0.25rem;
+  font-weight: 500;
+}
+
+input[type="text"],
+select,
+textarea {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 1rem;
+  background: var(--bg-white);
+}
+
+textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+.upload-box {
+  border: 2px dashed var(--border);
+  padding: 2rem;
+  text-align: center;
+  border-radius: 10px;
+  color: var(--text-light);
+  background: #fafafa;
+}
+
+.upload-box input {
+  margin-top: 1rem;
+}
+
+.mint-btn {
+  background-color: var(--highlight);
+  color: white;
+  border: none;
+  padding: 1rem 2rem;
+  font-size: 1rem;
+  border-radius: 10px;
+  cursor: pointer;
+  margin-top: 1rem;
+  width: 100%;
+  transition: background-color 0.3s ease;
+}
+
+.mint-btn:hover {
+  background-color: #7fbf40;
+}
+
+/* === SIDEBAR === */
+.sidebar {
+  flex: 1;
+  background: var(--bg-white);
+  padding: 2rem;
+  border-radius: 10px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.05);
+  min-width: 280px;
+}
+
+.sidebar h2 {
+  color: var(--text-dark);
+  font-size: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.sidebar ol {
+  list-style: decimal inside;
+  padding-left: 0;
+  margin-bottom: 2rem;
+}
+
+.sidebar li {
+  margin-bottom: 1rem;
+  line-height: 1.4;
+}
+
+.note {
+  background: var(--bg-note);
+  padding: 1rem;
+  border-left: 4px solid var(--accent);
+  margin-bottom: 2rem;
+  border-radius: 6px;
+}
+
+.costs h3 {
+  margin-bottom: 0.5rem;
+  color: var(--primary);
+}
+
+.costs p {
+  margin: 0.25rem 0;
+  font-weight: 500;
+}
+
+/* === RESPONSIVE === */
+@media (max-width: 900px) {
+  .form-wrapper {
+    flex-direction: column;
+  }
+
+  .form-section,
+  .sidebar {
+    width: 100%;
+  }
+}

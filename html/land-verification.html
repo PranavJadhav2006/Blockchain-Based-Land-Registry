@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Land Verification | OpenAcres</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <style>
+    .document-container {
+      max-height: 300px;
+      overflow-y: auto;
+      border: 1px solid #dee2e6;
+      border-radius: 5px;
+      padding: 15px;
+      margin-top: 10px;
+    }
+    .document-item {
+      display: flex;
+      align-items: center;
+      padding: 10px;
+      border-bottom: 1px solid #eee;
+    }
+    .document-item:last-child {
+      border-bottom: none;
+    }
+    .doc-icon {
+      font-size: 24px;
+      color: #0d6efd;
+      margin-right: 10px;
+    }
+    .action-buttons {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 20px;
+    }
+    .doc-status-badge {
+      margin-left: auto;
+    }
+    .status-pill {
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+    }
+    .status-pending {
+      background-color: #fff3cd;
+      color: #856404;
+    }
+    .status-approved {
+      background-color: #d1e7dd;
+      color: #0f5132;
+    }
+    .status-rejected {
+      background-color: #f8d7da;
+      color: #842029;
+    }
+  </style>
+</head>
+<body>
+  <div class="container-fluid">
+    <div class="row">
+      <!-- Sidebar placeholder -->
+      <div class="col-md-3 col-lg-2 sidebar p-0" id="sidebar-container"></div>
+
+      <!-- Main Content -->
+      <div class="col-md-9 col-lg-10 main-content">
+        <h2 class="mb-4">Land Verification</h2>
+
+        <!-- Tabs -->
+        <ul class="nav nav-tabs mb-4" id="landVerificationTabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="verify-tab" data-bs-toggle="tab" data-bs-target="#verify" type="button" role="tab">Lands to Verify</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="status-tab" data-bs-toggle="tab" data-bs-target="#status" type="button" role="tab">Verification History</button>
+          </li>
+        </ul>
+
+        <div class="tab-content" id="landVerificationTabsContent">
+
+          <!-- Lands to Verify Tab -->
+          <div class="tab-pane fade show active" id="verify" role="tabpanel" aria-labelledby="verify-tab">
+            <div class="card module-card">
+              <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Pending Verification</h5>
+                <small id="pendingCount">Loading pending verifications...</small>
+              </div>
+              <div class="card-body">
+                <div class="table-responsive">
+                  <table class="table table-hover">
+                    <thead>
+                      <tr>
+                        <th>Survey #</th>
+                        <th>Land Title</th>
+                        <th>Location</th>
+                        <th>Status</th>
+                        <th>Verified On</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="pendingVerificationTable">
+                      <!-- Data will be populated by JavaScript -->
+                      <tr>
+                        <td colspan="6" class="text-center">Loading lands...</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- Pagination -->
+                <nav aria-label="Pending verification pagination" id="paginationContainer">
+                  <ul class="pagination justify-content-center">
+                    <!-- Pagination will be populated by JavaScript -->
+                  </ul>
+                </nav>
+              </div>
+            </div>
+
+            <!-- Verification Modal -->
+            <div class="modal fade" id="verificationModal" tabindex="-1" aria-hidden="true">
+              <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                  <div class="modal-header">
+                    <h5 class="modal-title">Land Verification Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                  </div>
+                  <div class="modal-body">
+                    <div class="row">
+                      <div class="col-md-6">
+                        <h6>Basic Information</h6>
+                        <p><strong>Land Title:</strong> <span id="modal-landTitle">-</span></p>
+                        <p><strong>Survey Number:</strong> <span id="modal-surveyNumber">-</span></p>
+                        <p><strong>Land Type:</strong> <span id="modal-landType">-</span></p>
+                        <p><strong>Location:</strong> <span id="modal-location">-</span></p>
+                        <p><strong>Area:</strong> <span id="modal-area">-</span></p>
+                        <p><strong>Market Value:</strong> <span id="modal-value">-</span></p>
+                        <p><strong>Owner Name:</strong> <span id="modal-owner">-</span></p>
+                        <p><strong>Wallet Address:</strong> <span id="modal-wallet" class="text-truncate d-inline-block" style="max-width: 200px;">-</span></p>
+                        <p><strong>Verified On:</strong> <span id="modal-verifiedDate">-</span></p>
+                        <p><strong>Verified By:</strong> <span id="modal-verifiedBy">-</span></p>
+                        <p><strong>Rejection Reason:</strong> <span id="modal-rejectionReason">-</span></p>
+                        <p><strong>Information Requested:</strong> <span id="modal-infoRequest">-</span></p>
+                      </div>
+                      <div class="col-md-6">
+                        <h6>Description</h6>
+                        <div class="description-box p-3 bg-light rounded" style="max-height: 200px; overflow-y: auto;">
+                          <p id="modal-description">-</p>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div class="row mt-4">
+                      <div class="col-12">
+                        <h6>Documents</h6>
+                        <div class="document-container" id="documentsContainer">
+                          <p>No documents available</p>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div class="row mt-4">
+                      <div class="col-12">
+                        <h6>Verification Decision</h6>
+                        <div class="action-buttons">
+                          <button class="btn btn-success verify-btn" data-action="approve">
+                            <i class="fas fa-check-circle"></i> Approve
+                          </button>
+                          <button class="btn btn-danger verify-btn" data-action="reject">
+                            <i class="fas fa-times-circle"></i> Reject
+                          </button>
+                          <button class="btn btn-warning verify-btn" data-action="request-more-info">
+                            <i class="fas fa-question-circle"></i> Request Info
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div class="row mt-3" id="rejectionReasonContainer" style="display: none;">
+                      <div class="col-12">
+                        <label for="rejectionReason" class="form-label">Reason for rejection</label>
+                        <textarea class="form-control" id="rejectionReason" rows="3" placeholder="Please specify the reason for rejection..."></textarea>
+                      </div>
+                    </div>
+                    
+                    <div class="row mt-3" id="infoRequestContainer" style="display: none;">
+                      <div class="col-12">
+                        <label for="infoRequest" class="form-label">Information requested</label>
+                        <textarea class="form-control" id="infoRequest" rows="3" placeholder="Please specify what additional information is needed..."></textarea>
+                      </div>
+                    </div>
+                    
+                    <div class="row mt-3">
+                      <div class="col-12 text-end">
+                        <button type="button" class="btn btn-primary" id="submitDecisionBtn" style="display: none;">
+                          Submit Decision
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Verification History Tab -->
+          <div class="tab-pane fade" id="status" role="tabpanel" aria-labelledby="status-tab">
+            <div class="card module-card">
+              <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Verification History</h5>
+                <div class="d-flex align-items-center">
+                  <input type="text" class="form-control me-2" id="historySearch" placeholder="Search by survey number..." style="width: 250px;">
+                  <button class="btn btn-outline-secondary" id="refreshHistoryBtn">
+                    <i class="fas fa-sync-alt"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="table-responsive">
+                  <table class="table table-hover">
+                    <thead>
+                      <tr>
+                        <th>Survey #</th>
+                        <th>Land Title</th>
+                        <th>Location</th>
+                        <th>Status</th>
+                        <th>Verified On</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="verificationHistoryTable">
+                      <tr>
+                        <td colspan="7" class="text-center">Loading verification history...</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- Pagination -->
+                <nav aria-label="Verification history pagination" id="historyPaginationContainer">
+                  <ul class="pagination justify-content-center">
+                    <!-- Pagination will be populated by JavaScript -->
+                  </ul>
+                </nav>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer bg-light">
+    <div class="container text-center">
+      <span class="text-muted">© <span id="currentYear"></span> OpenAcres. All rights reserved.</span>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script type="module" src="../js/app.js"></script>
+  <script type="module" src="../js/land-verification.js"></script>
+
+  <!-- Load Sidebar -->
+  <script>
+    fetch('sidebar.html')
+      .then(res => res.text())
+      .then(html => document.getElementById('sidebar-container').innerHTML = html)
+      .catch(err => console.error('Sidebar load failed:', err));
+      
+    // Set current year in footer
+    document.getElementById('currentYear').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>

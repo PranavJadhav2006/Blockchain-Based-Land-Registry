@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Initiate Transfer | Land Registry</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <link rel="stylesheet" href="../css/style.css"/>
+</head>
+<body>
+  <div class="container-fluid">
+    <div class="row">
+      <!-- Sidebar placeholder -->
+      <div class="col-md-3 col-lg-2 sidebar p-0" id="sidebar-container"></div>
+
+      <!-- Main Content -->
+      <div class="col-md-9 col-lg-10 main-content">
+        <h2 class="mb-4">Initiate Land Transfer</h2>
+
+        <!-- Search Section -->
+        <div class="card module-card mb-4">
+          <div class="card-header">
+            <h5 class="mb-0">Search Land Parcel</h5>
+          </div>
+          <div class="card-body">
+            <form id="searchLandForm">
+              <div class="row">
+                <div class="col-md-4">
+                  <div class="mb-3">
+                    <label class="form-label">Survey Number</label>
+                    <input type="text" class="form-control" id="searchSurveyNumber">
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div class="mb-3">
+                    <label class="form-label">Location</label>
+                    <input type="text" class="form-control" id="searchLocation">
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div class="mb-3">
+                    <label class="form-label">Owner Wallet</label>
+                    <input type="text" class="form-control" id="searchOwnerWallet">
+                  </div>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary">
+                <i class="fas fa-search"></i> Search
+              </button>
+            </form>
+            <div class="response-area mt-3" id="searchResponse"></div>
+          </div>
+        </div>
+
+        <!-- Search Results Section -->
+        <div class="card module-card mb-4">
+          <div class="card-header">
+            <h5 class="mb-0">Search Results</h5>
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="table table-hover">
+                <thead>
+                  <tr>
+                    <th>Internal ID</th>
+                    <th>Survey #</th>
+                    <th>Owner Wallet</th>
+                    <th>Location</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="searchResultsTableBody">
+                  <!-- Dynamic rows go here -->
+                </tbody>
+              </table>
+            </div>
+            <div class="response-area mt-3" id="searchResultsResponse"></div>
+          </div>
+        </div>
+
+        <!-- Land Details Section (Hidden by default) -->
+        <div class="card module-card mb-4" id="landDetailsSection" style="display: none;">
+          <div class="card-header">
+            <h5 class="mb-0">Selected Land Details</h5>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-6">
+                <p><strong>Internal ID:</strong> <span id="detailInternalId"></span></p>
+                <p><strong>Survey Number:</strong> <span id="detailSurveyNumber"></span></p>
+                <p><strong>Current Owner:</strong> <span id="detailOwnerWallet"></span></p>
+                <p><strong>Location:</strong> <span id="detailLocation"></span></p>
+                <p><strong>Status:</strong> <span id="detailStatus"></span></p>
+              </div>
+              <div class="col-md-6">
+                <p><strong>Property Type:</strong> <span id="detailPropertyType"></span></p>
+                <p><strong>Area:</strong> <span id="detailArea"></span></p>
+                <p><strong>Market Value:</strong> <span id="detailMarketValue"></span></p>
+                <p><strong>Documents:</strong> <span id="detailDocuments"></span></p>
+              </div>
+            </div>
+            <button type="button" class="btn btn-success mt-3" id="proceedToTransferBtn">
+              <i class="fas fa-arrow-right"></i> Proceed to Transfer
+            </button>
+          </div>
+        </div>
+
+        <!-- Initiate Transfer Form (Hidden by default) -->
+        <div class="card module-card" id="initiateTransferFormSection" style="display: none;">
+          <div class="card-header">
+            <h5 class="mb-0">Initiate Ownership Transfer</h5>
+          </div>
+          <div class="card-body">
+            <form id="initiateTransferForm">
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="mb-3">
+                    <label class="form-label">Survey Number</label>
+                    <input type="text" class="form-control" name="surveyNumber" id="transferSurveyNumber" readonly>
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">Current Owner Wallet</label>
+                    <input type="text" class="form-control" name="currentOwner" id="transferCurrentOwner" readonly>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="mb-3">
+                    <label class="form-label">New Owner Wallet Address</label>
+                    <input type="text" class="form-control" name="newOwner" required>
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">Transfer Reason</label>
+                    <textarea class="form-control" name="reason" required></textarea>
+                  </div>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary">
+                <i class="fas fa-play"></i> Initiate Transfer
+              </button>
+            </form>
+            <div class="response-area mt-3" id="initiateTransferResponse"></div>
+          </div>
+        </div>
+
+      </div> <!-- main content -->
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/initiate-transfer-user.js"></script>
+
+  <!-- Load Sidebar -->
+  <script>
+    fetch('sidebar.html')
+      .then(res => res.text())
+      .then(html => document.getElementById('sidebar-container').innerHTML = html)
+      .catch(err => console.error('Sidebar load failed:', err));
+  </script>
+</body>
+</html>
